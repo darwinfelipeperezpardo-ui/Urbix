@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOMEBIT | Plataforma Inmobiliaria Digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hb: {
+                            white: '#FFFFFF',
+                            surface: '#F8FAFC',
+                            skySoft: '#E0F2FE',
+                            skyBorder: '#BAE6FD',
+                            skyAccent: '#38BDF8',
+                            navy: '#0A192F',
+                            navyLight: '#0F294A',
+                            primary: '#1D4ED8',
+                            turquoise: '#06B6D4',
+                        },
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #legal-print-area, #legal-print-area * {
+                visibility: visible;
+            }
+            #legal-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 24px;
+                background: #FFFFFF;
+            }
+        }
+    </style>
+</head>
+<body class="bg-hb-white text-hb-navy font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- TOASTS -->
+    <div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-[110] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full"></div>
+
+    <!-- BARRA DE RETORNO CUANDO ADMIN PREVISUALIZA EL SITIO PÚBLICO -->
+    <div id="admin-preview-bar" class="hidden fixed top-0 left-0 right-0 z-[95] bg-hb-navy text-white border-b border-hb-skyAccent/40 px-4 py-2.5 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-hb-turquoise animate-pulse"></span>
+                <span class="font-semibold">Modo Previsualización Pública &bull; Estás viendo el sitio como visitante</span>
+            </div>
+            <button type="button" onclick="exitAdminPublicPreview()" class="px-4 py-1.5 rounded-lg bg-hb-turquoise text-hb-navy font-bold hover:bg-hb-skyAccent transition-colors">
+                Volver a Consola Administrativa
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SITIO PÚBLICO ==================== -->
+    <div id="public-shell" class="flex flex-col min-h-screen">
+        <!-- NAVBAR FIJA -->
+        <header id="public-navbar" class="fixed top-0 left-0 right-0 z-40 bg-hb-white/95 backdrop-blur-md border-b border-hb-skyBorder shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20 gap-4">
+                    <a href="#inicio" class="flex items-center gap-3 shrink-0">
+                        <span class="w-11 h-11 rounded-xl bg-hb-navy flex items-center justify-center shadow-md border border-hb-skyAccent/30">
+                            <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 24L24 10L40 24V39H29V29H19V39H8V24Z" fill="#38BDF8"/>
+                                <path d="M14 23L24 14L34 23V37H27V27H21V37H14V23Z" fill="#0A192F" stroke="#FFFFFF" stroke-width="2"/>
+                                <circle cx="24" cy="20" r="2.3" fill="#06B6D4"/>
+                            </svg>
+                        </span>
+                        <div class="flex flex-col text-left">
+                            <span class="font-serif text-xl sm:text-2xl tracking-wider font-bold text-hb-navy leading-none">HOMEBIT</span>
+                            <span class="text-[10px] tracking-[0.22em] uppercase text-hb-primary font-semibold mt-1">Real Estate</span>
+                        </div>
+                    </a>
+
+                    <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-hb-navy">
+                        <a href="#portafolio" class="hover:text-hb-primary transition-colors">Portafolio</a>
+                        <a href="#nosotros" class="hover:text-hb-primary transition-colors">Nosotros</a>
+                        <a href="#colecciones" class="hover:text-hb-primary transition-colors">Colecciones</a>
+                        <a href="#testimonios" class="hover:text-hb-primary transition-colors">Testimonios</a>
+                        <a href="#contacto" class="hover:text-hb-primary transition-colors">Contacto</a>
+                    </nav>
+
+                    <div id="nav-auth-area" class="flex items-center gap-2.5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO Y BUSCADOR -->
+        <section id="inicio" class="pt-24 pb-14 lg:pt-28 lg:pb-20 bg-hb-surface">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl min-h-[540px] flex flex-col justify-between p-6 sm:p-12 lg:p-16 border border-hb-skyBorder bg-gradient-to-br from-hb-navy via-hb-navyLight to-hb-primary">
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85" alt="Homebit Arquitectura" class="absolute inset-0 w-full h-full object-cover opacity-50">
+                    <div class="absolute inset-0 bg-gradient-to-t from-hb-navy via-hb-navy/65 to-hb-navy/40"></div>
+
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-hb-navy/85 border border-hb-skyAccent/40 text-white text-xs font-medium uppercase">
+                            <span class="w-2 h-2 rounded-full bg-hb-turquoise"></span>
+                            HOMEBIT Colombia &bull; Gestión Inmobiliaria
+                        </span>
+                        <button type="button" onclick="openWhatsAppGeneral()" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-hb-white text-hb-navy text-xs font-semibold shadow-sm hover:bg-hb-skySoft">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-hb-turquoise"></i>
+                            <span>Asesoría WhatsApp</span>
+                        </button>
+                    </div>
+
+                    <div class="relative z-10 max-w-3xl my-auto py-8">
+                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-white font-medium leading-[1.12]">
+                            Espacios diseñados para <span class="italic text-hb-turquoise font-normal">vivir e invertir</span> en Colombia.
+                        </h1>
+                        <p class="mt-5 text-base sm:text-lg text-hb-skySoft/90 font-light max-w-xl">
+                            Explora casas y apartamentos verificados, agenda visitas privadas, conversa directo con asesores y gestiona tus documentos legales en línea.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-hb-skyBorder">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+                            <div class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                                <label for="filter-city" class="block text-[10px] uppercase font-bold text-hb-navyLight mb-1">Ciudad</label>
+                                <select id="filter-city" data-city-select="filter" onchange="renderCatalog()" class="w-full text-xs sm:text-sm font-semibold text-hb-navy focus:outline-none"></select>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                                <label for="filter-type" class="block text-[10px] uppercase font-bold text-hb-navyLight mb-1">Tipo</label>
+                                <select id="filter-type" onchange="renderCatalog()" class="w-full text-xs sm:text-sm font-semibold text-hb-navy focus:outline-none">
+                                    <option value="all">Todos</option>
+                                    <option value="Casa">Casa</option>
+                                    <option value="Apartamento">Apartamento</option>
+                                </select>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                                <label for="filter-budget" class="block text-[10px] uppercase font-bold text-hb-navyLight mb-1">Presupuesto Máx.</label>
+                                <select id="filter-budget" onchange="renderCatalog()" class="w-full text-xs sm:text-sm font-semibold text-hb-navy focus:outline-none">
+                                    <option value="all">Cualquier valor</option>
+                                    <option value="600000000">Hasta $600M COP</option>
+                                    <option value="1200000000">Hasta $1.200M COP</option>
+                                    <option value="2000000000">Hasta $2.000M COP</option>
+                                </select>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                                <label for="filter-status" class="block text-[10px] uppercase font-bold text-hb-navyLight mb-1">Estado</label>
+                                <select id="filter-status" onchange="renderCatalog()" class="w-full text-xs sm:text-sm font-semibold text-hb-navy focus:outline-none">
+                                    <option value="all">Todos</option>
+                                    <option value="Disponible">Disponible</option>
+                                    <option value="Reservado">Reservado</option>
+                                    <option value="Vendido">Vendido</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="document.getElementById('portafolio').scrollIntoView({behavior:'smooth'})" class="flex-1 bg-hb-primary hover:bg-hb-navy text-white font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-colors">
+                                    Buscar
+                                </button>
+                                <button type="button" onclick="resetCatalogFilters()" title="Limpiar filtros" class="p-3.5 rounded-xl bg-hb-skySoft hover:bg-hb-skyBorder text-hb-navy">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-hb-primary"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PORTAFOLIO -->
+        <section id="portafolio" class="py-16 lg:py-24 bg-hb-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-hb-primary">Portafolio Homebit</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-hb-navy mt-2">Inmuebles Publicados</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="quickFilterType('all')" class="quick-type-btn px-4 py-2 rounded-full text-xs font-semibold bg-hb-primary text-white">Todos</button>
+                        <button type="button" onclick="quickFilterType('Casa')" class="quick-type-btn px-4 py-2 rounded-full text-xs font-semibold bg-hb-skySoft text-hb-navy hover:bg-hb-primary hover:text-white">Casas</button>
+                        <button type="button" onclick="quickFilterType('Apartamento')" class="quick-type-btn px-4 py-2 rounded-full text-xs font-semibold bg-hb-skySoft text-hb-navy hover:bg-hb-primary hover:text-white">Apartamentos</button>
+                    </div>
+                </div>
+
+                <div class="mb-6 p-3.5 rounded-2xl bg-hb-surface border border-hb-skyBorder">
+                    <input type="text" id="filter-keyword" oninput="renderCatalog()" placeholder="Buscar por título, ciudad, dirección o descripción..." class="w-full px-4 py-2.5 rounded-xl bg-hb-white border border-hb-skyBorder text-xs sm:text-sm focus:outline-none focus:border-hb-primary">
+                </div>
+
+                <div class="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-hb-skyBorder text-xs text-hb-navyLight">
+                    <p id="catalog-count" class="font-medium"></p>
+                    <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-hb-turquoise"></span> Inventario sincronizado</span>
+                </div>
+
+                <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+
+        <!-- NOSOTROS -->
+        <section id="nosotros" class="py-20 bg-hb-navy text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 flex flex-col gap-5">
+                    <span class="text-xs font-semibold uppercase tracking-[0.22em] text-hb-turquoise">Nosotros &bull; HOMEBIT</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">Asesoría inmobiliaria integral con trazabilidad jurídica.</h2>
+                    <p class="text-hb-skySoft/85 font-light leading-relaxed text-base">
+                        Centralizamos la búsqueda residencial, agendamiento de visitas, mensajería directa con asesores y emisión de contratos legales en una sola experiencia digital.
+                    </p>
+                </div>
+                <div class="lg:col-span-6 grid grid-cols-2 gap-5">
+                    <div class="bg-hb-navyLight border border-hb-skyAccent/25 rounded-2xl p-6">
+                        <span class="font-serif text-4xl text-hb-skyAccent">100%</span>
+                        <h3 class="text-xs font-semibold uppercase text-white mt-3">Contratos Verificados</h3>
+                    </div>
+                    <div class="bg-hb-navyLight border border-hb-skyAccent/25 rounded-2xl p-6">
+                        <span class="font-serif text-4xl text-hb-turquoise">24/7</span>
+                        <h3 class="text-xs font-semibold uppercase text-white mt-3">Chat y Agenda Online</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLECCIONES -->
+        <section id="colecciones" class="py-20 bg-hb-surface border-b border-hb-skyBorder">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="font-serif text-3xl sm:text-4xl text-hb-navy mb-8">Colecciones Residenciales</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div onclick="quickFilterType('Casa'); document.getElementById('portafolio').scrollIntoView({behavior:'smooth'});" class="group relative h-80 rounded-3xl overflow-hidden cursor-pointer shadow-lg bg-hb-navy">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="Casas Homebit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-hb-navy/90 via-hb-navy/30 to-transparent"></div>
+                        <div class="absolute bottom-0 p-6 text-white">
+                            <span class="text-[11px] uppercase tracking-widest text-hb-turquoise font-semibold">Tipología</span>
+                            <h3 class="font-serif text-2xl mt-1">Casas</h3>
+                        </div>
+                    </div>
+                    <div onclick="quickFilterType('Apartamento'); document.getElementById('portafolio').scrollIntoView({behavior:'smooth'});" class="group relative h-80 rounded-3xl overflow-hidden cursor-pointer shadow-lg bg-hb-navy">
+                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80" alt="Apartamentos Homebit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-hb-navy/90 via-hb-navy/30 to-transparent"></div>
+                        <div class="absolute bottom-0 p-6 text-white">
+                            <span class="text-[11px] uppercase tracking-widest text-hb-turquoise font-semibold">Tipología</span>
+                            <h3 class="font-serif text-2xl mt-1">Apartamentos</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TESTIMONIOS VERIFICADOS (CONTENEDOR VACÍO RESERVADO) -->
+        <section id="testimonios" class="py-20 bg-hb-white border-b border-hb-skyBorder">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-hb-primary">Experiencias</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl text-hb-navy mt-2">Testimonios Verificados</h2>
+                </div>
+                <div id="testimonials-container" class="min-h-[140px]"></div>
+            </div>
+        </section>
+
+        <!-- CONTACTO -->
+        <section id="contacto" class="py-20 bg-hb-surface">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-hb-white p-8 sm:p-10 rounded-3xl shadow-lg border border-hb-skyBorder">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-hb-primary">Contacto Directo</span>
+                    <h3 class="font-serif text-2xl sm:text-3xl text-hb-navy mt-2">Envía tu Consulta</h3>
+                    <form id="contact-form" onsubmit="submitContactInquiry(event)" class="mt-6 flex flex-col gap-4 text-sm">
+                        <input type="text" id="contact-name" required minlength="3" placeholder="Nombre completo *" class="w-full px-4 py-3 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                        <input type="email" id="contact-email" required placeholder="Correo electrónico *" class="w-full px-4 py-3 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                        <select id="contact-type" class="w-full px-4 py-3 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                            <option value="Compra de Inmueble">Compra de Inmueble</option>
+                            <option value="Arriendo de Inmueble">Arriendo de Inmueble</option>
+                            <option value="Asesoría Jurídica">Asesoría Jurídica</option>
+                        </select>
+                        <textarea id="contact-message" rows="3" required minlength="5" placeholder="Describe tu solicitud..." class="w-full px-4 py-3 rounded-xl bg-hb-surface border border-hb-skyBorder"></textarea>
+                        <button type="submit" class="w-full bg-hb-primary hover:bg-hb-navy text-white font-semibold py-3.5 rounded-xl shadow-md transition-colors">
+                            Enviar Solicitud
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-hb-navy text-hb-skySoft/85 py-10 border-t border-hb-skyAccent/25 text-center text-xs mt-auto">
+            <p>&copy; 2026 HOMEBIT Real Estate Colombia &bull; Plataforma Inmobiliaria Digital.</p>
+        </footer>
+
+        <!-- BOTÓN FLOTANTE WHATSAPP CON MENÚ POR ÁREA -->
+        <div id="whatsapp-float-wrapper" class="fixed bottom-6 right-6 z-40">
+            <div id="whatsapp-menu" class="hidden mb-3 w-72 bg-hb-white rounded-2xl shadow-2xl border border-hb-skyBorder p-3 flex flex-col gap-2 text-xs">
+                <p class="font-bold text-hb-navy px-2 pt-1">Canales de Atención WhatsApp</p>
+                <button type="button" onclick="openWhatsAppArea('Ventas y Compras')" class="w-full text-left px-3 py-2.5 rounded-xl bg-hb-surface hover:bg-hb-skySoft font-semibold text-hb-navy">Ventas y Compras</button>
+                <button type="button" onclick="openWhatsAppArea('Arriendos')" class="w-full text-left px-3 py-2.5 rounded-xl bg-hb-surface hover:bg-hb-skySoft font-semibold text-hb-navy">Arriendos</button>
+                <button type="button" onclick="openWhatsAppArea('Asesoría Jurídica')" class="w-full text-left px-3 py-2.5 rounded-xl bg-hb-surface hover:bg-hb-skySoft font-semibold text-hb-navy">Asesoría Jurídica</button>
+            </div>
+            <button type="button" onclick="toggleWhatsAppMenu(event)" class="w-14 h-14 rounded-full bg-hb-navy text-white shadow-2xl flex items-center justify-center hover:scale-105 transition-transform ml-auto border border-hb-turquoise/50" title="WhatsApp Homebit">
+                <i data-lucide="message-circle" class="w-6 h-6 text-hb-turquoise"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ESPACIO EXCLUSIVO ADMINISTRADOR ==================== -->
+    <div id="admin-workspace" class="hidden min-h-screen bg-hb-surface flex flex-col lg:flex-row">
+        <aside class="w-full lg:w-72 bg-hb-navy text-white flex flex-col justify-between p-5 shrink-0">
+            <div class="flex flex-col gap-6">
+                <div class="flex items-center gap-3 pb-4 border-b border-white/10">
+                    <span class="w-10 h-10 rounded-xl bg-hb-primary flex items-center justify-center font-serif font-bold text-lg">H</span>
+                    <div>
+                        <p class="font-serif text-lg leading-none">HOMEBIT</p>
+                        <p class="text-[10px] uppercase tracking-widest text-hb-turquoise mt-1">Consola Admin</p>
+                    </div>
+                </div>
+
+                <nav id="admin-sidebar-nav" class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto text-xs font-semibold">
+                    <button type="button" data-admin-section="dashboard" onclick="switchAdminSection('dashboard')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl bg-hb-primary text-white whitespace-nowrap">Dashboard</button>
+                    <button type="button" data-admin-section="chat" onclick="switchAdminSection('chat')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap flex items-center justify-between gap-2">
+                        <span>Chat Clientes</span>
+                        <span id="admin-sidebar-unread" class="hidden px-2 py-0.5 rounded-full bg-hb-turquoise text-hb-navy text-[10px] font-bold">0</span>
+                    </button>
+                    <button type="button" data-admin-section="inmuebles" onclick="switchAdminSection('inmuebles')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Inmuebles &amp; CRUD</button>
+                    <button type="button" data-admin-section="solicitudes" onclick="switchAdminSection('solicitudes')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Solicitudes &amp; Procesos</button>
+                    <button type="button" data-admin-section="visitas" onclick="switchAdminSection('visitas')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Gestión de Visitas</button>
+                    <button type="button" data-admin-section="clientes" onclick="switchAdminSection('clientes')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Directorio Clientes</button>
+                    <button type="button" data-admin-section="documentos" onclick="switchAdminSection('documentos')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Documentos Legales</button>
+                    <button type="button" data-admin-section="reportes" onclick="switchAdminSection('reportes')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Reportes CSV</button>
+                    <button type="button" data-admin-section="whatsapp" onclick="switchAdminSection('whatsapp')" class="admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap">Config. WhatsApp</button>
+                </nav>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 mt-6 flex flex-col gap-2 text-xs">
+                <p id="admin-user-label" class="text-hb-skySoft/80 truncate"></p>
+                <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-red-600/90 hover:bg-red-700 text-white font-semibold">Cerrar Sesión</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0">
+            <header class="bg-hb-white border-b border-hb-skyBorder px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 id="admin-section-title" class="font-serif text-2xl text-hb-navy">Resumen Ejecutivo</h1>
+                    <p class="text-xs text-hb-navyLight">Administración integral del inventario, clientes, chat y documentos legales</p>
+                </div>
+                <button type="button" onclick="enterAdminPublicPreview()" class="px-4 py-2 rounded-xl bg-hb-skySoft border border-hb-skyBorder text-hb-navy text-xs font-bold hover:bg-hb-skyBorder">
+                    Ver Sitio Público
+                </button>
+            </header>
+
+            <div id="admin-main-content" class="p-6 flex-1 overflow-y-auto"></div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALES ==================== -->
+    <!-- MODAL DETALLE DE INMUEBLE -->
+    <div id="detail-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-hb-navy/80 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-hb-skyBorder relative p-6 sm:p-8">
+            <button type="button" onclick="closeModal('detail-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-hb-navy text-white flex items-center justify-center">✕</button>
+            <div id="detail-modal-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- MODAL AUTH DUAL -->
+    <div id="auth-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-hb-navy/80 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-hb-skyBorder relative">
+            <button type="button" onclick="closeModal('auth-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-hb-skySoft text-hb-navy flex items-center justify-center">✕</button>
+            <div class="bg-hb-surface p-6 border-b border-hb-skyBorder">
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-hb-primary">HOMEBIT Acceso</span>
+                <h3 id="auth-heading" class="font-serif text-2xl text-hb-navy mt-0.5">Portal Clientes</h3>
+                <div class="grid grid-cols-2 gap-1.5 bg-hb-skySoft p-1 rounded-xl border border-hb-skyBorder mt-4">
+                    <button type="button" id="auth-tab-cliente" onclick="setAuthState('Cliente', state.authMode)" class="py-2 rounded-lg text-xs font-semibold">Cliente</button>
+                    <button type="button" id="auth-tab-admin" onclick="setAuthState('Administrador', state.authMode)" class="py-2 rounded-lg text-xs font-semibold">Administrador</button>
+                </div>
+                <div class="flex items-center gap-5 mt-4 pt-3 border-t border-hb-skyBorder text-xs">
+                    <button type="button" id="auth-sub-login" onclick="setAuthState(state.authRole, 'login')" class="pb-1">Iniciar Sesión</button>
+                    <button type="button" id="auth-sub-register" onclick="setAuthState(state.authRole, 'register')" class="pb-1">Crear Cuenta</button>
+                </div>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-6 flex flex-col gap-3 text-sm">
+                <div id="auth-register-wrap" class="hidden flex flex-col gap-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="reg-nombres" placeholder="Nombres *" class="px-3.5 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                        <input type="text" id="reg-apellidos" placeholder="Apellidos *" class="px-3.5 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <select id="reg-tipo-doc" class="px-3.5 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                            <option value="CC">CC</option>
+                            <option value="CE">CE</option>
+                            <option value="PAS">Pasaporte</option>
+                        </select>
+                        <input type="text" id="reg-num-doc" placeholder="N° Documento *" class="px-3.5 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                    </div>
+                    <input type="tel" id="reg-telefono" placeholder="Teléfono *" class="px-3.5 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                </div>
+
+                <input type="email" id="auth-email" required placeholder="Correo electrónico *" class="px-4 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <input type="password" id="auth-password" required minlength="6" placeholder="Contraseña *" class="px-4 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <div id="auth-admin-code-wrap" class="hidden">
+                    <input type="text" id="auth-admin-code" placeholder="Código de autorización (HOMEBIT-99) *" class="w-full px-4 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full bg-hb-primary hover:bg-hb-navy text-white font-semibold py-3 rounded-xl shadow-md">Ingresar</button>
+
+                <div class="pt-3 border-t border-hb-skyBorder flex flex-wrap gap-2 text-xs">
+                    <button type="button" onclick="autofillDemo()" class="flex-1 py-2 px-3 rounded-xl bg-hb-skySoft text-hb-navy font-semibold hover:bg-hb-skyBorder">Autocompletar Campos</button>
+                    <button type="button" onclick="loginDemoDirect()" class="flex-1 py-2 px-3 rounded-xl bg-hb-navy text-white font-semibold hover:bg-hb-navyLight">Entrar Directo Demo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PORTAL CLIENTE (6 PESTAÑAS) -->
+    <div id="client-portal-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-hb-navy/85 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-6xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-hb-skyBorder flex flex-col">
+            <div class="bg-hb-navy text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] uppercase tracking-widest text-hb-turquoise font-semibold">Portal de Clientes HOMEBIT</span>
+                    <h3 id="client-portal-title" class="font-serif text-2xl mt-0.5">Mi Cuenta</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-red-600/90 text-white text-xs font-semibold">Cerrar Sesión</button>
+                    <button type="button" onclick="closeModal('client-portal-modal')" class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center">✕</button>
+                </div>
+            </div>
+            <div class="bg-hb-surface px-5 py-3 border-b border-hb-skyBorder flex flex-wrap gap-2 text-xs font-semibold">
+                <button type="button" data-client-tab="productos" onclick="switchClientTab('productos')" class="client-tab-btn px-3.5 py-2 rounded-xl">Mis Productos</button>
+                <button type="button" data-client-tab="chat" onclick="switchClientTab('chat')" class="client-tab-btn px-3.5 py-2 rounded-xl">Chat con Asesor <span id="client-unread-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-hb-turquoise text-hb-navy text-[10px]">0</span></button>
+                <button type="button" data-client-tab="documentos" onclick="switchClientTab('documentos')" class="client-tab-btn px-3.5 py-2 rounded-xl">Documentos Legales</button>
+                <button type="button" data-client-tab="favoritos" onclick="switchClientTab('favoritos')" class="client-tab-btn px-3.5 py-2 rounded-xl">Favoritos</button>
+                <button type="button" data-client-tab="visitas" onclick="switchClientTab('visitas')" class="client-tab-btn px-3.5 py-2 rounded-xl">Mis Visitas</button>
+                <button type="button" data-client-tab="consultas" onclick="switchClientTab('consultas')" class="client-tab-btn px-3.5 py-2 rounded-xl">Consultas</button>
+            </div>
+            <div id="client-portal-body" class="p-6 overflow-y-auto flex-1 bg-hb-surface"></div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR INMUEBLE (ADMIN) -->
+    <div id="edit-property-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-hb-navy/85 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-hb-skyBorder relative">
+            <button type="button" onclick="closeModal('edit-property-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-hb-skySoft text-hb-navy">✕</button>
+            <h3 class="font-serif text-2xl text-hb-navy mb-4">Editar Inmueble</h3>
+            <form id="edit-property-form" onsubmit="saveEditedProperty(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input type="hidden" id="edit-id">
+                <input type="text" id="edit-titulo" required placeholder="Título *" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <select id="edit-tipo" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                    <option value="Casa">Casa</option>
+                    <option value="Apartamento">Apartamento</option>
+                </select>
+                <select id="edit-ciudad" data-city-select="required" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder"></select>
+                <input type="text" id="edit-direccion" required placeholder="Dirección *" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <input type="number" id="edit-precio" required min="500000" step="100000" placeholder="Precio COP (mín. 500.000) *" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <input type="number" id="edit-area" min="10" placeholder="Área m²" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <select id="edit-estado" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                    <option value="Disponible">Disponible</option>
+                    <option value="Borrador">Borrador</option>
+                    <option value="Reservado">Reservado</option>
+                    <option value="Vendido">Vendido</option>
+                </select>
+                <input type="number" id="edit-hab" min="0" placeholder="Habitaciones" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <input type="number" id="edit-banos" min="0" placeholder="Baños" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <input type="url" id="edit-foto" required placeholder="URL Fotografía *" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                <textarea id="edit-desc" rows="3" required placeholder="Descripción *" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder"></textarea>
+                <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-hb-primary text-white font-semibold">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR ELIMINACIÓN -->
+    <div id="delete-confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-hb-navy/85 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-hb-skyBorder text-center">
+            <h3 class="font-serif text-xl text-hb-navy">Confirmar Eliminación</h3>
+            <p id="delete-confirm-text" class="text-xs text-hb-navyLight mt-2">¿Estás seguro de eliminar este inmueble?</p>
+            <div class="flex gap-3 mt-5 text-xs font-semibold">
+                <button type="button" onclick="closeModal('delete-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-hb-skySoft text-hb-navy">Cancelar</button>
+                <button type="button" onclick="confirmDeleteProperty()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISTA PREVIA DOCUMENTO LEGAL -->
+    <div id="legal-preview-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-hb-navy/85 backdrop-blur-sm">
+        <div class="bg-hb-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-hb-skyBorder relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-hb-skyBorder mb-6">
+                <h3 class="font-serif text-xl text-hb-navy">Documento Legal Oficial</h3>
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                    <button type="button" id="legal-sign-btn" onclick="signCurrentDocument()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 text-white">Firmar Digitalmente</button>
+                    <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-hb-primary text-white">Imprimir / PDF</button>
+                    <button type="button" onclick="closeModal('legal-preview-modal')" class="w-8 h-8 rounded-full bg-hb-skySoft text-hb-navy">✕</button>
+                </div>
+            </div>
+            <div id="legal-print-area" class="whitespace-pre-line text-sm leading-relaxed text-hb-navy"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'homebit_platform_v1';
+
+        const COLOMBIA_CITIES = [
+            'Armenia', 'Barranquilla', 'Bogotá', 'Bucaramanga', 'Cali', 'Cartagena',
+            'Chía', 'Cúcuta', 'Envigado', 'Ibagué', 'La Calera', 'Manizales',
+            'Medellín', 'Montería', 'Neiva', 'Palmira', 'Pasto', 'Pereira',
+            'Popayán', 'Rionegro', 'Sabaneta', 'Santa Marta', 'Sincelejo',
+            'Tunja', 'Valledupar', 'Villavicencio', 'Yopal'
+        ];
+
+        const QUICK_PHOTOS = [
+            { label: 'Residencia Moderna', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80' },
+            { label: 'Apartamento Panorámico', url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80' },
+            { label: 'Casa Campestre', url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80' },
+            { label: 'Penthouse Urbano', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80' },
+            { label: 'Loft Minimalista', url: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80' }
+        ];
+
+        const LEGAL_TEMPLATES = [
+            'Promesa de Compraventa',
+            'Arrendamiento de Vivienda Urbana',
+            'Corretaje Inmobiliario',
+            'Acta de Entrega',
+            'Estudio de Títulos'
+        ];
+
+        const DEFAULT_DB = {
+            users: [
+                {
+                    id: 1,
+                    role: 'Administrador',
+                    nombres: 'Administrador',
+                    apellidos: 'Homebit',
+                    tipoDoc: 'CC',
+                    numDoc: '1000000001',
+                    telefono: '3175329929',
+                    email: 'admin@homebit.com',
+                    password: 'admin123'
+                },
+                {
+                    id: 2,
+                    role: 'Cliente',
+                    nombres: 'Sofía',
+                    apellidos: 'Valdivia',
+                    tipoDoc: 'CC',
+                    numDoc: '1020304050',
+                    telefono: '3105551234',
+                    email: 'cliente@homebit.com',
+                    password: 'password123'
+                }
+            ],
+            properties: [
+                {
+                    id: 1,
+                    titulo: 'Casa Altos del Chicó',
+                    tipo: 'Casa',
+                    ciudad: 'Bogotá',
+                    direccion: 'Calle 94 # 11A - 45',
+                    precio: 1450000000,
+                    area: 340,
+                    habitaciones: 4,
+                    banos: 5,
+                    estado: 'Disponible',
+                    foto: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
+                    descripcion: 'Residencia contemporánea con ventanales piso-techo, terraza privada y jardín interior.'
+                },
+                {
+                    id: 2,
+                    titulo: 'Penthouse Provenza Sky',
+                    tipo: 'Apartamento',
+                    ciudad: 'Medellín',
+                    direccion: 'Carrera 35 # 7 - 80',
+                    precio: 980000000,
+                    area: 220,
+                    habitaciones: 3,
+                    banos: 4,
+                    estado: 'Disponible',
+                    foto: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
+                    descripcion: 'Penthouse dúplex con vista panorámica al valle, jacuzzi en terraza y ascensor privado.'
+                },
+                {
+                    id: 3,
+                    titulo: 'Villa Campestre Ciudad Jardín',
+                    tipo: 'Casa',
+                    ciudad: 'Cali',
+                    direccion: 'Calle 15 # 105 - 22',
+                    precio: 1120000000,
+                    area: 410,
+                    habitaciones: 5,
+                    banos: 5,
+                    estado: 'Reservado',
+                    foto: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+                    descripcion: 'Casa campestre con piscina privada, zona BBQ y amplios jardines.'
+                },
+                {
+                    id: 4,
+                    titulo: 'Apartamento Bocagrande Mar',
+                    tipo: 'Apartamento',
+                    ciudad: 'Cartagena',
+                    direccion: 'Av. San Martín # 8 - 110',
+                    precio: 1280000000,
+                    area: 210,
+                    habitaciones: 3,
+                    banos: 4,
+                    estado: 'Disponible',
+                    foto: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80',
+                    descripcion: 'Apartamento frente al mar Caribe con balcón panorámico y acabados de lujo.'
+                },
+                {
+                    id: 5,
+                    titulo: 'Loft Industrial El Poblado',
+                    tipo: 'Apartamento',
+                    ciudad: 'Medellín',
+                    direccion: 'Calle 10A # 38 - 50',
+                    precio: 540000000,
+                    area: 98,
+                    habitaciones: 1,
+                    banos: 2,
+                    estado: 'Borrador',
+                    foto: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80',
+                    descripcion: 'Loft en borrador listo para revisión y publicación comercial.'
+                }
+            ],
+            processes: [
+                {
+                    id: 1,
+                    clientId: 2,
+                    propertyId: 1,
+                    modalidad: 'Compra',
+                    estado: 'Aprobado - Pendiente Firma',
+                    fecha: '2026-12-08'
+                }
+            ],
+            visits: [
+                {
+                    id: 1,
+                    clientId: 2,
+                    propertyId: 2,
+                    fecha: '2026-12-12',
+                    hora: '11:00 AM',
+                    notas: 'Revisar terraza y parqueaderos.',
+                    estado: 'Confirmada'
+                }
+            ],
+            inquiries: [
+                {
+                    id: 1,
+                    clientId: 2,
+                    nombre: 'Sofía Valdivia',
+                    email: 'cliente@homebit.com',
+                    tipo: 'Compra de Inmueble',
+                    mensaje: 'Quisiera conocer los requisitos para la promesa de compraventa.',
+                    estado: 'En Revisión',
+                    fecha: '2026-12-08'
+                }
+            ],
+            favorites: {
+                2: [1, 2]
+            },
+            chats: [
+                {
+                    id: 1,
+                    clientId: 2,
+                    senderRole: 'Cliente',
+                    text: 'Hola, estoy interesada en Casa Altos del Chicó.',
+                    propertyId: null,
+                    readByAdmin: true,
+                    readByClient: true,
+                    createdAt: '2026-12-09 09:00'
+                },
+                {
+                    id: 2,
+                    clientId: 2,
+                    senderRole: 'Administrador',
+                    text: '¡Hola Sofía! Con gusto te comparto la ficha oficial del inmueble.',
+                    propertyId: 1,
+                    readByAdmin: true,
+                    readByClient: false,
+                    createdAt: '2026-12-09 09:05'
+                }
+            ],
+            documents: [
+                {
+                    id: 1,
+                    clientId: 2,
+                    propertyId: 1,
+                    template: 'Promesa de Compraventa',
+                    titulo: 'Promesa de Compraventa - Casa Altos del Chicó',
+                    notas: 'Separación pactada con el 30% de cuota inicial.',
+                    firmado: false,
+                    fechaFirma: null,
+                    createdAt: '2026-12-09'
+                }
+            ],
+            whatsapp: {
+                number: '573175329929',
+                defaultMessage: 'Hola HOMEBIT, deseo asesoría inmobiliaria.'
+            }
+        };
+
+        let db = loadDB();
+        const state = {
+            currentUserId: Number(sessionStorage.getItem('hb_uid')) || null,
+            authRole: 'Cliente',
+            authMode: 'login',
+            clientTab: 'productos',
+            adminSection: 'dashboard',
+            adminPreviewPublic: false,
+            activeChatClientId: 2,
+            pendingDeletePropertyId: null,
+            previewDocId: null
+        };
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    const cloned = JSON.parse(JSON.stringify(DEFAULT_DB));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cloned));
+                    return cloned;
+                }
+                return JSON.parse(raw);
+            } catch {
+                return JSON.parse(JSON.stringify(DEFAULT_DB));
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        function currentUser() {
+            return db.users.find((u) => u.id === state.currentUserId) || null;
+        }
+
+        function formatCOP(amount) {
+            return '$' + Math.round(Number(amount || 0)).toLocaleString('es-CO') + ' COP';
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs text-white shadow-2xl ${type === 'error' ? 'bg-red-700 border-red-300' : 'bg-hb-navy border-hb-turquoise'}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function populateCitySelects() {
+            const sorted = [...COLOMBIA_CITIES].sort((a, b) => a.localeCompare(b, 'es'));
+            document.querySelectorAll('[data-city-select]').forEach((select) => {
+                const prev = select.value;
+                const mode = select.dataset.citySelect;
+                select.innerHTML = '';
+                const first = document.createElement('option');
+                if (mode === 'filter') {
+                    first.value = 'all';
+                    first.textContent = 'Todas las ciudades';
+                } else {
+                    first.value = '';
+                    first.textContent = 'Selecciona ciudad *';
+                }
+                select.appendChild(first);
+                sorted.forEach((c) => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c;
+                    select.appendChild(opt);
+                });
+                if (prev) select.value = prev;
+            });
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleLoginDropdown(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('login-dropdown')?.classList.toggle('hidden');
+        }
+
+        function toggleWhatsAppMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('whatsapp-menu')?.classList.toggle('hidden');
+        }
+
+        function openWhatsAppGeneral() {
+            const url = `https://wa.me/${db.whatsapp.number}?text=${encodeURIComponent(db.whatsapp.defaultMessage)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function openWhatsAppArea(area) {
+            document.getElementById('whatsapp-menu')?.classList.add('hidden');
+            const text = `${db.whatsapp.defaultMessage} (Área: ${area})`;
+            window.open(`https://wa.me/${db.whatsapp.number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openWhatsAppProperty(propId) {
+            const prop = db.properties.find((p) => p.id === propId);
+            if (!prop) return;
+            const text = `Hola HOMEBIT, me interesa el inmueble "${prop.titulo}" (${prop.tipo}) en ${prop.ciudad} por ${formatCOP(prop.precio)}.`;
+            window.open(`https://wa.me/${db.whatsapp.number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openWhatsAppClient(phone, name) {
+            const clean = String(phone || '').replace(/\D/g, '');
+            const target = clean.startsWith('57') ? clean : `57${clean}`;
+            const text = `Hola ${name}, te escribimos desde el equipo asesor de HOMEBIT.`;
+            window.open(`https://wa.me/${target}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function renderNavAuth() {
+            const user = currentUser();
+            const area = document.getElementById('nav-auth-area');
+            if (!user) {
+                area.innerHTML = `
+                    <button type="button" onclick="openAuthModal('Cliente', 'register')" class="hidden md:inline-flex items-center gap-1.5 border border-hb-skyBorder hover:border-hb-primary bg-white text-hb-navy text-xs font-semibold px-3.5 py-2.5 rounded-full">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5 text-hb-primary"></i>
+                        <span>Crear Cuenta</span>
+                    </button>
+                    <div class="relative">
+                        <button type="button" onclick="toggleLoginDropdown(event)" class="inline-flex items-center gap-2 border border-hb-skyBorder bg-hb-skySoft text-hb-navy text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full">
+                            <i data-lucide="user-circle" class="w-4 h-4 text-hb-primary"></i>
+                            <span>Ingresar</span>
+                        </button>
+                        <div id="login-dropdown" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-2xl border border-hb-skyBorder p-2 z-50">
+                            <button type="button" onclick="openAuthModal('Cliente', 'login')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl hover:bg-hb-skySoft">
+                                <span class="w-8 h-8 rounded-lg bg-hb-skySoft text-hb-primary flex items-center justify-center"><i data-lucide="home" class="w-4 h-4"></i></span>
+                                <span><strong class="block text-xs">Portal Clientes</strong><span class="block text-[11px] text-hb-navyLight">Productos, chat y documentos</span></span>
+                            </button>
+                            <button type="button" onclick="openAuthModal('Administrador', 'login')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl hover:bg-hb-skySoft mt-1">
+                                <span class="w-8 h-8 rounded-lg bg-hb-navy text-hb-turquoise flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                                <span><strong class="block text-xs">Acceso Administrador</strong><span class="block text-[11px] text-hb-navyLight">Consola exclusiva</span></span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const action = user.role === 'Administrador' ? 'exitAdminPublicPreview()' : 'openClientPortal()';
+                const label = user.role === 'Administrador' ? 'Consola Admin' : 'Mi Portal';
+                area.innerHTML = `
+                    <button type="button" onclick="${action}" class="inline-flex items-center gap-2 bg-hb-skySoft border border-hb-skyBorder text-hb-navy text-xs font-semibold px-4 py-2 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-hb-turquoise"></span>
+                        <span>${escapeHTML(user.nombres)} (${user.role}) &bull; ${label}</span>
+                    </button>
+                    <button type="button" onclick="logoutUser()" class="p-2 rounded-full text-red-600 hover:bg-red-50" title="Cerrar sesión">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function openAuthModal(role = 'Cliente', mode = 'login') {
+            document.getElementById('login-dropdown')?.classList.add('hidden');
+            setAuthState(role, mode);
+            openModal('auth-modal');
+        }
+
+        function setAuthState(role, mode) {
+            state.authRole = role;
+            state.authMode = mode;
+            const isAdmin = role === 'Administrador';
+            const isReg = mode === 'register';
+
+            document.getElementById('auth-heading').textContent = isAdmin
+                ? (isReg ? 'Crear Cuenta Administrador' : 'Acceso Administrador')
+                : (isReg ? 'Crear Cuenta Cliente' : 'Portal Clientes');
+
+            document.getElementById('auth-tab-cliente').className = !isAdmin
+                ? 'py-2 rounded-lg text-xs font-semibold bg-hb-primary text-white'
+                : 'py-2 rounded-lg text-xs font-semibold text-hb-navy';
+            document.getElementById('auth-tab-admin').className = isAdmin
+                ? 'py-2 rounded-lg text-xs font-semibold bg-hb-navy text-white'
+                : 'py-2 rounded-lg text-xs font-semibold text-hb-navy';
+
+            document.getElementById('auth-sub-login').className = !isReg
+                ? 'font-semibold text-hb-navy border-b-2 border-hb-turquoise pb-1'
+                : 'font-medium text-hb-navyLight pb-1';
+            document.getElementById('auth-sub-register').className = isReg
+                ? 'font-semibold text-hb-navy border-b-2 border-hb-turquoise pb-1'
+                : 'font-medium text-hb-navyLight pb-1';
+
+            document.getElementById('auth-register-wrap').classList.toggle('hidden', !isReg);
+            ['reg-nombres', 'reg-apellidos', 'reg-num-doc', 'reg-telefono'].forEach((id) => {
+                document.getElementById(id).required = isReg;
+            });
+
+            document.getElementById('auth-admin-code-wrap').classList.toggle('hidden', !isAdmin);
+            document.getElementById('auth-admin-code').required = isAdmin;
+
+            document.getElementById('auth-submit-btn').textContent = isReg
+                ? `Registrar ${role}`
+                : `Ingresar como ${role}`;
+        }
+
+        function autofillDemo() {
+            const isAdmin = state.authRole === 'Administrador';
+            if (state.authMode === 'register') {
+                document.getElementById('reg-nombres').value = isAdmin ? 'Laura' : 'Mateo';
+                document.getElementById('reg-apellidos').value = isAdmin ? 'Gómez' : 'Rojas';
+                document.getElementById('reg-num-doc').value = String(Math.floor(1000000000 + Math.random() * 899999999));
+                document.getElementById('reg-telefono').value = '3154448899';
+                document.getElementById('auth-email').value = isAdmin ? 'nuevo.admin@homebit.com' : 'nuevo.cliente@homebit.com';
+                document.getElementById('auth-password').value = isAdmin ? 'admin123' : 'password123';
+                if (isAdmin) document.getElementById('auth-admin-code').value = 'HOMEBIT-99';
+            } else {
+                document.getElementById('auth-email').value = isAdmin ? 'admin@homebit.com' : 'cliente@homebit.com';
+                document.getElementById('auth-password').value = isAdmin ? 'admin123' : 'password123';
+                if (isAdmin) document.getElementById('auth-admin-code').value = 'HOMEBIT-99';
+            }
+        }
+
+        function loginDemoDirect() {
+            const isAdmin = state.authRole === 'Administrador';
+            const email = isAdmin ? 'admin@homebit.com' : 'cliente@homebit.com';
+            const user = db.users.find((u) => u.email === email && u.role === state.authRole);
+            if (user) {
+                completeLogin(user);
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const code = document.getElementById('auth-admin-code').value.trim();
+
+            if (state.authRole === 'Administrador' && code !== 'HOMEBIT-99') {
+                showToast('Código de autorización incorrecto (usa HOMEBIT-99).', 'error');
+                return;
+            }
+
+            if (state.authMode === 'register') {
+                if (db.users.some((u) => u.email === email)) {
+                    showToast('Ese correo ya está registrado.', 'error');
+                    return;
+                }
+                const newUser = {
+                    id: Date.now(),
+                    role: state.authRole,
+                    nombres: document.getElementById('reg-nombres').value.trim(),
+                    apellidos: document.getElementById('reg-apellidos').value.trim(),
+                    tipoDoc: document.getElementById('reg-tipo-doc').value,
+                    numDoc: document.getElementById('reg-num-doc').value.trim(),
+                    telefono: document.getElementById('reg-telefono').value.trim(),
+                    email,
+                    password
+                };
+                db.users.push(newUser);
+                saveDB();
+                completeLogin(newUser);
+                showToast('Cuenta creada e iniciada correctamente.');
+                return;
+            }
+
+            const user = db.users.find((u) => u.email === email && u.password === password && u.role === state.authRole);
+            if (!user) {
+                showToast('Credenciales inválidas para el rol seleccionado.', 'error');
+                return;
+            }
+            completeLogin(user);
+        }
+
+        function completeLogin(user) {
+            state.currentUserId = user.id;
+            sessionStorage.setItem('hb_uid', String(user.id));
+            closeModal('auth-modal');
+            state.adminPreviewPublic = false;
+            syncRoleViews();
+            showToast(`Bienvenido, ${user.nombres} ${user.apellidos}`);
+        }
+
+        function logoutUser() {
+            state.currentUserId = null;
+            state.adminPreviewPublic = false;
+            sessionStorage.removeItem('hb_uid');
+            closeModal('client-portal-modal');
+            syncRoleViews();
+            showToast('Sesión cerrada.');
+        }
+
+        function syncRoleViews() {
+            const user = currentUser();
+            const isAdminSession = user && user.role === 'Administrador';
+            const showAdminWorkspace = isAdminSession && !state.adminPreviewPublic;
+
+            document.getElementById('public-shell').classList.toggle('hidden', showAdminWorkspace);
+            document.getElementById('admin-workspace').classList.toggle('hidden', !showAdminWorkspace);
+            document.getElementById('admin-preview-bar').classList.toggle('hidden', !(isAdminSession && state.adminPreviewPublic));
+
+            if (showAdminWorkspace) {
+                document.getElementById('admin-user-label').textContent = `${user.nombres} ${user.apellidos} (${user.email})`;
+                renderAdminSection();
+            } else {
+                renderNavAuth();
+                renderCatalog();
+            }
+        }
+
+        function enterAdminPublicPreview() {
+            state.adminPreviewPublic = true;
+            syncRoleViews();
+        }
+
+        function exitAdminPublicPreview() {
+            state.adminPreviewPublic = false;
+            syncRoleViews();
+        }
+
+        function quickFilterType(type) {
+            document.getElementById('filter-type').value = type;
+            document.querySelectorAll('.quick-type-btn').forEach((b) => {
+                const active = b.textContent.includes(type === 'all' ? 'Todos' : type);
+                b.className = active
+                    ? 'quick-type-btn px-4 py-2 rounded-full text-xs font-semibold bg-hb-primary text-white'
+                    : 'quick-type-btn px-4 py-2 rounded-full text-xs font-semibold bg-hb-skySoft text-hb-navy hover:bg-hb-primary hover:text-white';
+            });
+            renderCatalog();
+        }
+
+        function resetCatalogFilters() {
+            document.getElementById('filter-city').value = 'all';
+            document.getElementById('filter-type').value = 'all';
+            document.getElementById('filter-budget').value = 'all';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-keyword').value = '';
+            quickFilterType('all');
+        }
+
+        function renderCatalog() {
+            const city = document.getElementById('filter-city').value || 'all';
+            const type = document.getElementById('filter-type').value || 'all';
+            const budget = document.getElementById('filter-budget').value || 'all';
+            const status = document.getElementById('filter-status').value || 'all';
+            const key = (document.getElementById('filter-keyword').value || '').trim().toLowerCase();
+
+            const list = db.properties.filter((p) => {
+                if (p.estado === 'Borrador') return false;
+                if (city !== 'all' && p.ciudad !== city) return false;
+                if (type !== 'all' && p.tipo !== type) return false;
+                if (budget !== 'all' && Number(p.precio) > Number(budget)) return false;
+                if (status !== 'all' && p.estado !== status) return false;
+                if (key && !`${p.titulo} ${p.ciudad} ${p.direccion} ${p.descripcion}`.toLowerCase().includes(key)) return false;
+                return true;
+            });
+
+            document.getElementById('catalog-count').textContent = `Mostrando ${list.length} inmuebles publicados en HOMEBIT`;
+            const grid = document.getElementById('catalog-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-hb-navyLight">No hay inmuebles que coincidan con tus filtros.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map((p) => `
+                <article class="bg-hb-white rounded-3xl overflow-hidden border border-hb-skyBorder shadow-sm hover:shadow-xl transition-all flex flex-col">
+                    <div class="relative h-60 bg-hb-navy overflow-hidden">
+                        <img src="${escapeHTML(p.foto)}" alt="${escapeHTML(p.titulo)}" class="w-full h-full object-cover">
+                        <div class="absolute top-3 left-3 flex gap-2">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500 text-white">${escapeHTML(p.estado)}</span>
+                            <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-hb-navy/85 text-white">${escapeHTML(p.tipo)}</span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex flex-col flex-1 justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase text-hb-primary">${escapeHTML(p.ciudad)} &bull; ${escapeHTML(p.direccion)}</p>
+                            <h3 class="font-serif text-xl text-hb-navy mt-1">${escapeHTML(p.titulo)}</h3>
+                            <p class="text-xs text-hb-navyLight mt-2">${escapeHTML(p.descripcion)}</p>
+                            <div class="flex flex-wrap gap-2 mt-3 text-[11px] text-hb-navyLight">
+                                <span class="px-2.5 py-1 rounded-lg bg-hb-surface border border-hb-skyBorder">${p.area || 0} m²</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-hb-surface border border-hb-skyBorder">${p.habitaciones || 0} hab.</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-hb-surface border border-hb-skyBorder">${p.banos || 0} baños</span>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-hb-skySoft flex flex-col gap-3">
+                            <p class="font-serif text-2xl font-semibold text-hb-primary">${formatCOP(p.precio)}</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="openPropertyDetail(${p.id})" class="py-2.5 px-3 rounded-xl bg-hb-primary hover:bg-hb-navy text-white text-xs font-semibold">Ver Detalles</button>
+                                <button type="button" onclick="openWhatsAppProperty(${p.id})" class="py-2.5 px-3 rounded-xl bg-hb-skySoft text-hb-navy text-xs font-semibold">WhatsApp</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openPropertyDetail(propId) {
+            const p = db.properties.find((item) => item.id === propId);
+            if (!p) return;
+            const user = currentUser();
+            const isFav = user && (db.favorites[user.id] || []).includes(p.id);
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    <img src="${escapeHTML(p.foto)}" alt="${escapeHTML(p.titulo)}" class="w-full h-72 object-cover rounded-2xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-white">${escapeHTML(p.estado)}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-hb-navy text-white">${escapeHTML(p.tipo)}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleFavorite(${p.id})" class="px-3 py-1.5 rounded-xl border border-hb-skyBorder text-xs font-semibold ${isFav ? 'bg-red-50 text-red-600' : 'bg-hb-surface text-hb-navy'}">
+                                ${isFav ? '♥ En Favoritos' : '♡ Favorito'}
+                            </button>
+                            <button type="button" onclick="openWhatsAppProperty(${p.id})" class="px-3 py-1.5 rounded-xl bg-hb-navy text-white text-xs font-semibold">WhatsApp</button>
+                        </div>
+                    </div>
+                    <p class="text-xs font-semibold text-hb-primary uppercase">${escapeHTML(p.ciudad)} &bull; ${escapeHTML(p.direccion)}</p>
+                    <h3 class="font-serif text-3xl text-hb-navy">${escapeHTML(p.titulo)}</h3>
+                    <p class="font-serif text-2xl font-bold text-hb-primary">${formatCOP(p.precio)}</p>
+                    <p class="text-sm text-hb-navyLight">${escapeHTML(p.descripcion)}</p>
+                </div>
+                <div class="lg:col-span-5 bg-hb-surface p-5 rounded-2xl border border-hb-skyBorder flex flex-col gap-5">
+                    <div>
+                        <h4 class="font-serif text-lg text-hb-navy mb-2">Iniciar Solicitud</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                            <button type="button" onclick="createProcess(${p.id}, 'Compra')" class="py-2.5 rounded-xl bg-hb-primary text-white">Solicitar Compra</button>
+                            <button type="button" onclick="createProcess(${p.id}, 'Arriendo')" class="py-2.5 rounded-xl bg-hb-skySoft text-hb-navy">Solicitar Arriendo</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-serif text-lg text-hb-navy mb-2">Agendar Visita Privada</h4>
+                        <form onsubmit="scheduleVisit(event, ${p.id})" class="flex flex-col gap-3 text-xs">
+                            <input type="date" id="visit-date" required min="${new Date().toISOString().split('T')[0]}" class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                            <select id="visit-time" class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder">
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                            </select>
+                            <textarea id="visit-notes" rows="2" placeholder="Observaciones..." class="px-3 py-2 rounded-xl bg-white border border-hb-skyBorder"></textarea>
+                            <button type="submit" class="py-3 rounded-xl bg-hb-navy text-white font-semibold">Confirmar Visita</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            openModal('detail-modal');
+        }
+
+        function requireClientUser() {
+            const user = currentUser();
+            if (!user || user.role !== 'Cliente') {
+                closeModal('detail-modal');
+                openAuthModal('Cliente', 'login');
+                showToast('Inicia sesión como Cliente para continuar.', 'error');
+                return null;
+            }
+            return user;
+        }
+
+        function toggleFavorite(propId) {
+            const user = requireClientUser();
+            if (!user) return;
+            const list = db.favorites[user.id] || [];
+            if (list.includes(propId)) {
+                db.favorites[user.id] = list.filter((id) => id !== propId);
+                showToast('Eliminado de favoritos.');
+            } else {
+                db.favorites[user.id] = [...list, propId];
+                showToast('Guardado en favoritos.');
+            }
+            saveDB();
+            openPropertyDetail(propId);
+        }
+
+        function createProcess(propId, modalidad) {
+            const user = requireClientUser();
+            if (!user) return;
+            db.processes.push({
+                id: Date.now(),
+                clientId: user.id,
+                propertyId: propId,
+                modalidad,
+                estado: 'En Revisión',
+                fecha: new Date().toISOString().split('T')[0]
+            });
+            saveDB();
+            closeModal('detail-modal');
+            showToast(`Solicitud de ${modalidad} registrada.`);
+        }
+
+        function scheduleVisit(e, propId) {
+            e.preventDefault();
+            const user = requireClientUser();
+            if (!user) return;
+            db.visits.push({
+                id: Date.now(),
+                clientId: user.id,
+                propertyId: propId,
+                fecha: document.getElementById('visit-date').value,
+                hora: document.getElementById('visit-time').value,
+                notas: document.getElementById('visit-notes').value.trim(),
+                estado: 'Programada'
+            });
+            saveDB();
+            closeModal('detail-modal');
+            showToast('Visita agendada correctamente.');
+        }
+
+        function submitContactInquiry(e) {
+            e.preventDefault();
+            const user = currentUser();
+            db.inquiries.push({
+                id: Date.now(),
+                clientId: user ? user.id : null,
+                nombre: document.getElementById('contact-name').value.trim(),
+                email: document.getElementById('contact-email').value.trim().toLowerCase(),
+                tipo: document.getElementById('contact-type').value,
+                mensaje: document.getElementById('contact-message').value.trim(),
+                estado: 'En Revisión',
+                fecha: new Date().toISOString().split('T')[0]
+            });
+            saveDB();
+            e.target.reset();
+            showToast('Consulta enviada a HOMEBIT.');
+        }
+
+        /* ==================== PORTAL DEL CLIENTE ==================== */
+        function openClientPortal() {
+            const user = currentUser();
+            if (!user || user.role !== 'Cliente') return;
+            document.getElementById('client-portal-title').textContent = `${user.nombres} ${user.apellidos}`;
+            openModal('client-portal-modal');
+            switchClientTab(state.clientTab);
+        }
+
+        function switchClientTab(tab) {
+            state.clientTab = tab;
+            document.querySelectorAll('.client-tab-btn').forEach((btn) => {
+                const active = btn.dataset.clientTab === tab;
+                btn.className = active
+                    ? 'client-tab-btn px-3.5 py-2 rounded-xl bg-hb-primary text-white'
+                    : 'client-tab-btn px-3.5 py-2 rounded-xl bg-white border border-hb-skyBorder text-hb-navy';
+            });
+            renderClientPortalBody();
+        }
+
+        function renderClientPortalBody() {
+            const user = currentUser();
+            if (!user) return;
+            const body = document.getElementById('client-portal-body');
+            const unread = db.chats.filter((m) => m.clientId === user.id && !m.readByClient).length;
+            const badge = document.getElementById('client-unread-badge');
+            badge.textContent = String(unread);
+            badge.classList.toggle('hidden', unread === 0);
+
+            if (state.clientTab === 'productos') {
+                const items = db.processes.filter((pr) => pr.clientId === user.id);
+                body.innerHTML = items.length ? items.map((pr) => {
+                    const prop = db.properties.find((p) => p.id === pr.propertyId);
+                    return `
+                        <div class="p-4 rounded-2xl bg-white border border-hb-skyBorder mb-3 flex flex-wrap justify-between items-center gap-2 text-xs">
+                            <div>
+                                <p class="font-bold text-sm text-hb-navy">${escapeHTML(prop?.titulo || 'Inmueble')} (${escapeHTML(pr.modalidad)})</p>
+                                <p class="text-hb-navyLight">${escapeHTML(prop?.ciudad || '')} &bull; ${formatCOP(prop?.precio || 0)} &bull; ${pr.fecha}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-hb-skySoft text-hb-primary font-semibold">${escapeHTML(pr.estado)}</span>
+                        </div>
+                    `;
+                }).join('') : '<p class="text-xs text-hb-navyLight">No tienes procesos registrados aún.</p>';
+            } else if (state.clientTab === 'chat') {
+                db.chats.forEach((m) => { if (m.clientId === user.id) m.readByClient = true; });
+                saveDB();
+                badge.classList.add('hidden');
+                const thread = db.chats.filter((m) => m.clientId === user.id);
+                body.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border border-hb-skyBorder flex flex-col gap-3">
+                        <div id="client-chat-scroll" class="h-72 overflow-y-auto flex flex-col gap-3 p-3 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                            ${renderChatBubblesHTML(thread, 'Cliente')}
+                        </div>
+                        <form onsubmit="sendClientChatMessage(event)" class="flex gap-2 text-xs">
+                            <input type="text" id="client-chat-input" required placeholder="Escribe tu mensaje al asesor..." class="flex-1 px-4 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-hb-primary text-white font-semibold">Enviar</button>
+                        </form>
+                    </div>
+                `;
+                const box = document.getElementById('client-chat-scroll');
+                if (box) box.scrollTop = box.scrollHeight;
+            } else if (state.clientTab === 'documentos') {
+                const docs = db.documents.filter((d) => d.clientId === user.id);
+                body.innerHTML = docs.length ? docs.map((d) => {
+                    const prop = db.properties.find((p) => p.id === d.propertyId);
+                    return `
+                        <div class="p-4 rounded-2xl bg-white border border-hb-skyBorder mb-3 flex flex-wrap justify-between items-center gap-3 text-xs">
+                            <div>
+                                <p class="font-bold text-sm text-hb-navy">${escapeHTML(d.titulo)}</p>
+                                <p class="text-hb-navyLight">${escapeHTML(d.template)} &bull; ${escapeHTML(prop?.titulo || '')} &bull; ${d.firmado ? 'Firmado (' + d.fechaFirma + ')' : 'Pendiente Firma'}</p>
+                            </div>
+                            <button type="button" onclick="openLegalDocPreview(${d.id}, true)" class="px-3.5 py-2 rounded-xl bg-hb-primary text-white font-semibold">Ver / Firmar / PDF</button>
+                        </div>
+                    `;
+                }).join('') : '<p class="text-xs text-hb-navyLight">No tienes documentos legales emitidos todavía.</p>';
+            } else if (state.clientTab === 'favoritos') {
+                const favIds = db.favorites[user.id] || [];
+                const favProps = db.properties.filter((p) => favIds.includes(p.id));
+                body.innerHTML = favProps.length ? favProps.map((p) => `
+                    <div class="p-4 rounded-2xl bg-white border border-hb-skyBorder mb-3 flex flex-wrap justify-between items-center gap-3 text-xs">
+                        <div>
+                            <p class="font-bold text-sm text-hb-navy">${escapeHTML(p.titulo)}</p>
+                            <p class="text-hb-navyLight">${escapeHTML(p.ciudad)} &bull; ${formatCOP(p.precio)}</p>
+                        </div>
+                        <button type="button" onclick="closeModal('client-portal-modal'); openPropertyDetail(${p.id})" class="px-3.5 py-2 rounded-xl bg-hb-skySoft text-hb-navy font-semibold">Ver Ficha</button>
+                    </div>
+                `).join('') : '<p class="text-xs text-hb-navyLight">No tienes inmuebles en favoritos.</p>';
+            } else if (state.clientTab === 'visitas') {
+                const visits = db.visits.filter((v) => v.clientId === user.id);
+                body.innerHTML = visits.length ? visits.map((v) => {
+                    const prop = db.properties.find((p) => p.id === v.propertyId);
+                    return `
+                        <div class="p-4 rounded-2xl bg-white border border-hb-skyBorder mb-3 flex flex-wrap justify-between items-center gap-3 text-xs">
+                            <div>
+                                <p class="font-bold text-sm text-hb-navy">${escapeHTML(prop?.titulo || 'Inmueble')}</p>
+                                <p class="text-hb-navyLight">${v.fecha} ${v.hora} &bull; Estado: <strong>${escapeHTML(v.estado)}</strong></p>
+                            </div>
+                            ${v.estado !== 'Cancelada' && v.estado !== 'Realizada'
+                                ? `<button type="button" onclick="cancelClientVisit(${v.id})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-semibold">Cancelar Visita</button>`
+                                : ''}
+                        </div>
+                    `;
+                }).join('') : '<p class="text-xs text-hb-navyLight">No has agendado visitas.</p>';
+            } else if (state.clientTab === 'consultas') {
+                const inqs = db.inquiries.filter((i) => i.clientId === user.id || i.email === user.email);
+                body.innerHTML = inqs.length ? inqs.map((i) => `
+                    <div class="p-4 rounded-2xl bg-white border border-hb-skyBorder mb-3 text-xs">
+                        <div class="flex justify-between items-center">
+                            <strong class="text-hb-navy">${escapeHTML(i.tipo)}</strong>
+                            <span class="px-2.5 py-0.5 rounded-full bg-hb-skySoft text-hb-primary font-semibold">${escapeHTML(i.estado)}</span>
+                        </div>
+                        <p class="text-hb-navyLight mt-1">${escapeHTML(i.mensaje)}</p>
+                    </div>
+                `).join('') : '<p class="text-xs text-hb-navyLight">Sin consultas enviadas.</p>';
+            }
+        }
+
+        function sendClientChatMessage(e) {
+            e.preventDefault();
+            const user = currentUser();
+            const input = document.getElementById('client-chat-input');
+            const text = input.value.trim();
+            if (!user || !text) return;
+            db.chats.push({
+                id: Date.now(),
+                clientId: user.id,
+                senderRole: 'Cliente',
+                text,
+                propertyId: null,
+                readByAdmin: false,
+                readByClient: true,
+                createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            });
+            saveDB();
+            renderClientPortalBody();
+        }
+
+        function cancelClientVisit(visitId) {
+            const v = db.visits.find((item) => item.id === visitId);
+            if (v) {
+                v.estado = 'Cancelada';
+                saveDB();
+                renderClientPortalBody();
+                showToast('Visita cancelada.');
+            }
+        }
+
+        function renderChatBubblesHTML(messages, viewerRole) {
+            if (!messages.length) {
+                return '<p class="text-xs text-hb-navyLight text-center my-auto">No hay mensajes aún.</p>';
+            }
+            return messages.map((m) => {
+                const own = m.senderRole === viewerRole;
+                const prop = m.propertyId ? db.properties.find((p) => p.id === m.propertyId) : null;
+                return `
+                    <div class="flex flex-col ${own ? 'items-end' : 'items-start'}">
+                        <div class="max-w-md rounded-2xl px-4 py-2.5 text-xs shadow-sm ${own ? 'bg-hb-primary text-white' : 'bg-white border border-hb-skyBorder text-hb-navy'}">
+                            <p class="text-[10px] font-bold opacity-80 mb-1">${escapeHTML(m.senderRole)} &bull; ${escapeHTML(m.createdAt)}</p>
+                            <p>${escapeHTML(m.text)}</p>
+                            ${prop ? `
+                                <div class="mt-2 p-2 rounded-xl bg-hb-surface border border-hb-skyBorder text-hb-navy flex items-center gap-2.5">
+                                    <img src="${escapeHTML(prop.foto)}" alt="${escapeHTML(prop.titulo)}" class="w-12 h-10 rounded-lg object-cover">
+                                    <div>
+                                        <p class="font-bold text-[11px]">${escapeHTML(prop.titulo)}</p>
+                                        <p class="text-[10px] text-hb-navyLight">${escapeHTML(prop.ciudad)} &bull; ${formatCOP(prop.precio)}</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ==================== CONSOLA EXCLUSIVA ADMINISTRADOR ==================== */
+        function switchAdminSection(sec) {
+            state.adminSection = sec;
+            const titles = {
+                dashboard: 'Resumen Ejecutivo',
+                chat: 'Chat Directo con Clientes',
+                inmuebles: 'Inmuebles & CRUD Completo',
+                solicitudes: 'Solicitudes & Procesos',
+                visitas: 'Gestión de Visitas',
+                clientes: 'Directorio de Clientes',
+                documentos: 'Generador de Documentos Legales',
+                reportes: 'Reportes e Inventario CSV',
+                whatsapp: 'Configuración WhatsApp'
+            };
+            document.getElementById('admin-section-title').textContent = titles[sec] || 'Consola Admin';
+            document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+                const active = btn.dataset.adminSection === sec;
+                btn.className = active
+                    ? 'admin-nav-btn text-left px-3.5 py-2.5 rounded-xl bg-hb-primary text-white whitespace-nowrap flex items-center justify-between gap-2'
+                    : 'admin-nav-btn text-left px-3.5 py-2.5 rounded-xl text-hb-skySoft hover:bg-hb-navyLight whitespace-nowrap flex items-center justify-between gap-2';
+            });
+            renderAdminSection();
+        }
+
+        function renderAdminSection() {
+            const unreadTotal = db.chats.filter((m) => !m.readByAdmin).length;
+            const unreadBadge = document.getElementById('admin-sidebar-unread');
+            unreadBadge.textContent = String(unreadTotal);
+            unreadBadge.classList.toggle('hidden', unreadTotal === 0);
+
+            const container = document.getElementById('admin-main-content');
+            const sec = state.adminSection;
+
+            if (sec === 'dashboard') {
+                const total = db.properties.length;
+                const avail = db.properties.filter((p) => p.estado === 'Disponible').length;
+                const houses = db.properties.filter((p) => p.tipo === 'Casa').length;
+                const apts = db.properties.filter((p) => p.tipo === 'Apartamento').length;
+                const portfolioVal = db.properties.reduce((acc, p) => acc + Number(p.precio || 0), 0);
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Total Inmuebles</p><p class="font-serif text-3xl text-hb-primary mt-1">${total}</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Disponibles</p><p class="font-serif text-3xl text-emerald-600 mt-1">${avail}</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Procesos Activos</p><p class="font-serif text-3xl text-hb-navy mt-1">${db.processes.length}</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Visitas Programadas</p><p class="font-serif text-3xl text-hb-navy mt-1">${db.visits.length}</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Mensajes Chat Sin Leer</p><p class="font-serif text-3xl text-amber-600 mt-1">${unreadTotal}</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-hb-skyBorder"><p class="text-[11px] uppercase text-hb-navyLight font-bold">Valor Portafolio</p><p class="font-serif text-xl text-hb-primary mt-2">${formatCOP(portfolioVal)}</p></div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-hb-skyBorder">
+                            <h3 class="font-serif text-lg text-hb-navy mb-4">Distribución Casa vs. Apartamento</h3>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1"><span>Casas (${houses})</span><span>${total ? Math.round((houses / total) * 100) : 0}%</span></div>
+                                    <div class="h-3 rounded-full bg-hb-skySoft overflow-hidden"><div class="h-full bg-hb-primary" style="width:${total ? (houses / total) * 100 : 0}%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1"><span>Apartamentos (${apts})</span><span>${total ? Math.round((apts / total) * 100) : 0}%</span></div>
+                                    <div class="h-3 rounded-full bg-hb-skySoft overflow-hidden"><div class="h-full bg-hb-turquoise" style="width:${total ? (apts / total) * 100 : 0}%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-hb-skyBorder flex flex-col gap-3">
+                            <h3 class="font-serif text-lg text-hb-navy">Accesos Rápidos</h3>
+                            <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                                <button type="button" onclick="switchAdminSection('inmuebles')" class="p-3 rounded-xl bg-hb-skySoft text-hb-navy hover:bg-hb-skyBorder">+ Nuevo Inmueble</button>
+                                <button type="button" onclick="switchAdminSection('chat')" class="p-3 rounded-xl bg-hb-primary text-white">Ir al Chat</button>
+                                <button type="button" onclick="switchAdminSection('documentos')" class="p-3 rounded-xl bg-hb-navy text-white">Crear Documento Legal</button>
+                                <button type="button" onclick="exportInventoryCSV()" class="p-3 rounded-xl bg-emerald-600 text-white">Exportar CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (sec === 'chat') {
+                const clients = db.users.filter((u) => u.role === 'Cliente');
+                if (!clients.some((c) => c.id === state.activeChatClientId) && clients.length) {
+                    state.activeChatClientId = clients[0].id;
+                }
+                const activeClient = clients.find((c) => c.id === state.activeChatClientId);
+                if (activeClient) {
+                    db.chats.forEach((m) => { if (m.clientId === activeClient.id) m.readByAdmin = true; });
+                    saveDB();
+                    unreadBadge.classList.add('hidden');
+                }
+                const thread = activeClient ? db.chats.filter((m) => m.clientId === activeClient.id) : [];
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white p-6 rounded-3xl border border-hb-skyBorder">
+                        <div class="lg:col-span-4 flex flex-col gap-3 border-b lg:border-b-0 lg:border-r border-hb-skyBorder pb-4 lg:pb-0 lg:pr-4">
+                            <input type="text" oninput="filterAdminChatClients(this.value)" placeholder="Buscar cliente..." class="px-3 py-2 rounded-xl bg-hb-surface border border-hb-skyBorder text-xs">
+                            <div id="admin-chat-client-list" class="flex flex-col gap-2 max-h-[420px] overflow-y-auto">
+                                ${clients.map((c) => {
+                                    const msgs = db.chats.filter((m) => m.clientId === c.id);
+                                    const last = msgs[msgs.length - 1];
+                                    const unr = msgs.filter((m) => !m.readByAdmin).length;
+                                    const active = activeClient && activeClient.id === c.id;
+                                    return `
+                                        <button type="button" data-chat-search="${escapeHTML((c.nombres + ' ' + c.apellidos + ' ' + c.email).toLowerCase())}" onclick="selectAdminChatClient(${c.id})" class="admin-chat-btn text-left p-3 rounded-2xl border text-xs ${active ? 'bg-hb-skySoft border-hb-primary' : 'bg-hb-surface border-hb-skyBorder'}">
+                                            <div class="flex justify-between items-center">
+                                                <strong class="text-hb-navy">${escapeHTML(c.nombres)} ${escapeHTML(c.apellidos)}</strong>
+                                                ${unr > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-hb-navy text-[10px] font-bold">${unr}</span>` : ''}
+                                            </div>
+                                            <p class="text-[11px] text-hb-navyLight truncate mt-0.5">${escapeHTML(last ? last.text : 'Sin mensajes')}</p>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-3">
+                            ${activeClient ? `
+                                <div class="flex flex-wrap justify-between items-center pb-3 border-b border-hb-skyBorder">
+                                    <div>
+                                        <h3 class="font-serif text-lg text-hb-navy">${escapeHTML(activeClient.nombres)} ${escapeHTML(activeClient.apellidos)}</h3>
+                                        <p class="text-xs text-hb-navyLight">${escapeHTML(activeClient.email)} &bull; ${escapeHTML(activeClient.telefono)}</p>
+                                    </div>
+                                    <button type="button" onclick="openWhatsAppClient('${escapeHTML(activeClient.telefono)}', '${escapeHTML(activeClient.nombres)}')" class="px-3 py-1.5 rounded-xl bg-hb-navy text-white text-xs font-semibold">WhatsApp</button>
+                                </div>
+                                <div id="admin-chat-scroll" class="h-80 overflow-y-auto p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-col gap-3">
+                                    ${renderChatBubblesHTML(thread, 'Administrador')}
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <button type="button" onclick="fillAdminQuickReply('¡Hola! ¿En qué propiedad estás interesado?')" class="px-2.5 py-1 rounded-lg bg-hb-skySoft text-hb-navy font-semibold">Saludo</button>
+                                    <button type="button" onclick="fillAdminQuickReply('Tu visita fue confirmada para el horario acordado.')" class="px-2.5 py-1 rounded-lg bg-hb-skySoft text-hb-navy font-semibold">Confirmar visita</button>
+                                    <button type="button" onclick="fillAdminQuickReply('Tu documento legal ya está listo para firma digital.')" class="px-2.5 py-1 rounded-lg bg-hb-skySoft text-hb-navy font-semibold">Documento listo</button>
+                                </div>
+                                <form onsubmit="sendAdminChatMessage(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                                    <select id="admin-chat-prop" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                        <option value="">Adjuntar inmueble (opcional)</option>
+                                        ${db.properties.map((p) => `<option value="${p.id}">${escapeHTML(p.titulo)} (${escapeHTML(p.ciudad)})</option>`).join('')}
+                                    </select>
+                                    <input type="text" id="admin-chat-input" placeholder="Escribe un mensaje..." class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-hb-primary text-white font-semibold">Enviar</button>
+                                </form>
+                            ` : '<p class="text-xs text-hb-navyLight">No hay clientes disponibles.</p>'}
+                        </div>
+                    </div>
+                `;
+                const scroll = document.getElementById('admin-chat-scroll');
+                if (scroll) scroll.scrollTop = scroll.scrollHeight;
+            } else if (sec === 'inmuebles') {
+                container.innerHTML = `
+                    <div class="flex flex-col gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder">
+                            <h2 class="font-serif text-xl text-hb-navy mb-4">+ Crear Inmueble</h2>
+                            <form onsubmit="createProperty(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <input type="text" id="new-titulo" required placeholder="Título del inmueble *" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <select id="new-tipo" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    <option value="Casa">Casa</option>
+                                    <option value="Apartamento">Apartamento</option>
+                                </select>
+                                <select id="new-ciudad" data-city-select="required" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder"></select>
+                                <input type="text" id="new-direccion" required placeholder="Dirección *" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <input type="number" id="new-precio" required min="500000" step="100000" placeholder="Precio COP (mín. 500.000) *" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <select id="new-estado" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    <option value="Disponible">Disponible (Publicado)</option>
+                                    <option value="Borrador">Borrador (Oculto)</option>
+                                    <option value="Reservado">Reservado</option>
+                                    <option value="Vendido">Vendido</option>
+                                </select>
+                                <input type="number" id="new-area" min="10" placeholder="Área m²" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <input type="number" id="new-hab" min="0" placeholder="Habitaciones" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <input type="number" id="new-banos" min="0" placeholder="Baños" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <select onchange="if(this.value) document.getElementById('new-foto').value=this.value" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    <option value="">Selector rápido de fotografía</option>
+                                    ${QUICK_PHOTOS.map((q) => `<option value="${q.url}">${q.label}</option>`).join('')}
+                                </select>
+                                <input type="url" id="new-foto" required value="${QUICK_PHOTOS[0].url}" placeholder="URL fotografía *" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <textarea id="new-desc" rows="2" required placeholder="Descripción *" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder"></textarea>
+                                <button type="submit" class="sm:col-span-3 py-3 rounded-xl bg-hb-primary text-white font-semibold">Guardar Inmueble</button>
+                            </form>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                            <div class="flex flex-wrap justify-between items-center gap-3">
+                                <h2 class="font-serif text-xl text-hb-navy">Inventario (${db.properties.length})</h2>
+                                <input type="text" oninput="filterAdminProps(this.value)" placeholder="Buscar inmueble..." class="px-3 py-2 rounded-xl bg-hb-surface border border-hb-skyBorder text-xs">
+                            </div>
+                            <div id="admin-props-list" class="flex flex-col gap-2.5">
+                                ${db.properties.map((p) => `
+                                    <div data-prop-search="${escapeHTML((p.titulo + ' ' + p.ciudad + ' ' + p.tipo).toLowerCase())}" class="admin-prop-item p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                        <div>
+                                            <span class="px-2 py-0.5 rounded-full bg-hb-skySoft text-hb-primary text-[10px] font-bold">${escapeHTML(p.estado)}</span>
+                                            <p class="font-bold text-sm text-hb-navy mt-1">${escapeHTML(p.titulo)}</p>
+                                            <p class="text-hb-navyLight">${escapeHTML(p.tipo)} &bull; ${escapeHTML(p.ciudad)} &bull; ${formatCOP(p.precio)}</p>
+                                        </div>
+                                        <div class="flex flex-wrap gap-2">
+                                            <button type="button" onclick="togglePropertyPublish(${p.id})" class="px-3 py-1.5 rounded-xl bg-hb-skySoft text-hb-navy font-semibold">
+                                                ${p.estado === 'Borrador' ? 'Publicar' : 'Pasar a Borrador'}
+                                            </button>
+                                            <button type="button" onclick="openEditProperty(${p.id})" class="px-3 py-1.5 rounded-xl bg-hb-primary text-white font-semibold">Editar</button>
+                                            <button type="button" onclick="askDeleteProperty(${p.id})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-semibold">Eliminar</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                populateCitySelects();
+            } else if (sec === 'solicitudes') {
+                const statuses = ['En Revisión', 'Aprobado - Pendiente Firma', 'Documento Firmado', 'Finalizado', 'Rechazado'];
+                container.innerHTML = `
+                    <div class="flex flex-col gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                            <h2 class="font-serif text-xl text-hb-navy">Procesos de Compra / Arriendo (${db.processes.length})</h2>
+                            ${db.processes.map((pr) => {
+                                const cli = db.users.find((u) => u.id === pr.clientId);
+                                const prop = db.properties.find((p) => p.id === pr.propertyId);
+                                return `
+                                    <div class="p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                        <div>
+                                            <p class="font-bold text-sm text-hb-navy">${escapeHTML(prop?.titulo || 'Inmueble')} (${escapeHTML(pr.modalidad)})</p>
+                                            <p class="text-hb-navyLight">Cliente: ${escapeHTML(cli ? cli.nombres + ' ' + cli.apellidos : 'N/A')} &bull; ${pr.fecha}</p>
+                                        </div>
+                                        <select onchange="updateProcessStatus(${pr.id}, this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-hb-skyBorder font-semibold">
+                                            ${statuses.map((s) => `<option value="${s}" ${pr.estado === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                            <h2 class="font-serif text-xl text-hb-navy">Mensajes del Formulario de Contacto (${db.inquiries.length})</h2>
+                            ${db.inquiries.map((inq) => `
+                                <div class="p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                    <div>
+                                        <p class="font-bold text-sm text-hb-navy">${escapeHTML(inq.nombre)} (${escapeHTML(inq.email)}) — ${escapeHTML(inq.tipo)}</p>
+                                        <p class="text-hb-navyLight mt-0.5">${escapeHTML(inq.mensaje)}</p>
+                                    </div>
+                                    <select onchange="updateInquiryStatus(${inq.id}, this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-hb-skyBorder font-semibold">
+                                        ${statuses.map((s) => `<option value="${s}" ${inq.estado === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                    </select>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (sec === 'visitas') {
+                const vStates = ['Programada', 'Confirmada', 'Realizada', 'Cancelada'];
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                        <h2 class="font-serif text-xl text-hb-navy">Agenda de Visitas (${db.visits.length})</h2>
+                        ${db.visits.map((v) => {
+                            const cli = db.users.find((u) => u.id === v.clientId);
+                            const prop = db.properties.find((p) => p.id === v.propertyId);
+                            return `
+                                <div class="p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                    <div>
+                                        <p class="font-bold text-sm text-hb-navy">${escapeHTML(prop?.titulo || 'Inmueble')}</p>
+                                        <p class="text-hb-navyLight">${escapeHTML(cli ? cli.nombres + ' ' + cli.apellidos : '')} &bull; ${v.fecha} ${v.hora}</p>
+                                    </div>
+                                    <select onchange="updateVisitStatus(${v.id}, this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-hb-skyBorder font-semibold">
+                                        ${vStates.map((s) => `<option value="${s}" ${v.estado === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                    </select>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (sec === 'clientes') {
+                const clients = db.users.filter((u) => u.role === 'Cliente');
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                        <h2 class="font-serif text-xl text-hb-navy">Directorio de Clientes (${clients.length})</h2>
+                        ${clients.map((c) => {
+                            const procCount = db.processes.filter((p) => p.clientId === c.id).length;
+                            return `
+                                <div class="p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                    <div>
+                                        <p class="font-bold text-sm text-hb-navy">${escapeHTML(c.nombres)} ${escapeHTML(c.apellidos)}</p>
+                                        <p class="text-hb-navyLight">${escapeHTML(c.tipoDoc)} ${escapeHTML(c.numDoc)} &bull; Tel: ${escapeHTML(c.telefono)} &bull; ${escapeHTML(c.email)} &bull; Procesos: <strong>${procCount}</strong></p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="button" onclick="selectAdminChatClient(${c.id}); switchAdminSection('chat')" class="px-3 py-1.5 rounded-xl bg-hb-primary text-white font-semibold">Chat Interno</button>
+                                        <button type="button" onclick="openWhatsAppClient('${escapeHTML(c.telefono)}', '${escapeHTML(c.nombres)}')" class="px-3 py-1.5 rounded-xl bg-hb-navy text-white font-semibold">WhatsApp</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (sec === 'documentos') {
+                const clients = db.users.filter((u) => u.role === 'Cliente');
+                container.innerHTML = `
+                    <div class="flex flex-col gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder">
+                            <h2 class="font-serif text-xl text-hb-navy mb-4">Generar Documento Legal</h2>
+                            <form onsubmit="createLegalDocument(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <select id="doc-client" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    ${clients.map((c) => `<option value="${c.id}">${escapeHTML(c.nombres)} ${escapeHTML(c.apellidos)} (${escapeHTML(c.numDoc)})</option>`).join('')}
+                                </select>
+                                <select id="doc-prop" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    ${db.properties.map((p) => `<option value="${p.id}">${escapeHTML(p.titulo)} (${escapeHTML(p.ciudad)})</option>`).join('')}
+                                </select>
+                                <select id="doc-template" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                    ${LEGAL_TEMPLATES.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                                </select>
+                                <input type="text" id="doc-title" required placeholder="Título del documento *" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                                <textarea id="doc-notes" rows="3" placeholder="Cláusulas adicionales o notas jurídicas..." class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder"></textarea>
+                                <button type="submit" class="sm:col-span-3 py-3 rounded-xl bg-hb-navy text-white font-semibold">Generar y Emitir Documento</button>
+                            </form>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-3">
+                            <h2 class="font-serif text-xl text-hb-navy">Documentos Legales Emitidos (${db.documents.length})</h2>
+                            ${db.documents.map((d) => {
+                                const cli = db.users.find((u) => u.id === d.clientId);
+                                const prop = db.properties.find((p) => p.id === d.propertyId);
+                                return `
+                                    <div class="p-4 rounded-2xl bg-hb-surface border border-hb-skyBorder flex flex-wrap justify-between items-center gap-3 text-xs">
+                                        <div>
+                                            <p class="font-bold text-sm text-hb-navy">${escapeHTML(d.titulo)}</p>
+                                            <p class="text-hb-navyLight">${escapeHTML(d.template)} &bull; Cliente: ${escapeHTML(cli ? cli.nombres + ' ' + cli.apellidos : '')} &bull; ${escapeHTML(prop?.titulo || '')} &bull; ${d.firmado ? 'Firmado' : 'Pendiente firma'}</p>
+                                        </div>
+                                        <button type="button" onclick="openLegalDocPreview(${d.id}, false)" class="px-3.5 py-2 rounded-xl bg-hb-primary text-white font-semibold">Vista Previa / PDF</button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (sec === 'reportes') {
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder flex flex-col gap-4 max-w-2xl">
+                        <h2 class="font-serif text-xl text-hb-navy">Exportar Inventario a CSV (Excel)</h2>
+                        <p class="text-xs text-hb-navyLight">Descarga el listado completo de propiedades registradas en HOMEBIT en formato .csv compatible con Microsoft Excel.</p>
+                        <button type="button" onclick="exportInventoryCSV()" class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold w-fit">Descargar Inventario (.csv)</button>
+                    </div>
+                `;
+            } else if (sec === 'whatsapp') {
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-hb-skyBorder max-w-xl">
+                        <h2 class="font-serif text-xl text-hb-navy mb-4">Configuración de WhatsApp</h2>
+                        <form onsubmit="saveWhatsAppConfig(event)" class="flex flex-col gap-3 text-xs">
+                            <label class="font-semibold">Número de atención (con indicativo país, ej. 573175329929)</label>
+                            <input type="text" id="wa-number" required value="${escapeHTML(db.whatsapp.number)}" class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">
+                            <label class="font-semibold">Mensaje predeterminado</label>
+                            <textarea id="wa-msg" rows="3" required class="px-3 py-2.5 rounded-xl bg-hb-surface border border-hb-skyBorder">${escapeHTML(db.whatsapp.defaultMessage)}</textarea>
+                            <button type="submit" class="py-3 rounded-xl bg-hb-primary text-white font-semibold">Guardar Configuración</button>
+                        </form>
+                    </div>
+                `;
+            }
+        }
+
+        function filterAdminChatClients(q) {
+            const term = q.trim().toLowerCase();
+            document.querySelectorAll('#admin-chat-client-list .admin-chat-btn').forEach((btn) => {
+                btn.classList.toggle('hidden', term && !(btn.dataset.chatSearch || '').includes(term));
+            });
+        }
+
+        function selectAdminChatClient(clientId) {
+            state.activeChatClientId = clientId;
+            renderAdminSection();
+        }
+
+        function fillAdminQuickReply(text) {
+            const input = document.getElementById('admin-chat-input');
+            if (input) {
+                input.value = text;
+                input.focus();
+            }
+        }
+
+        function sendAdminChatMessage(e) {
+            e.preventDefault();
+            const text = document.getElementById('admin-chat-input').value.trim();
+            const propVal = document.getElementById('admin-chat-prop').value;
+            const propertyId = propVal ? Number(propVal) : null;
+            if (!text && !propertyId) return;
+            db.chats.push({
+                id: Date.now(),
+                clientId: state.activeChatClientId,
+                senderRole: 'Administrador',
+                text: text || 'Te comparto esta ficha de inmueble:',
+                propertyId,
+                readByAdmin: true,
+                readByClient: false,
+                createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            });
+            saveDB();
+            renderAdminSection();
+        }
+
+        function createProperty(e) {
+            e.preventDefault();
+            const precio = Number(document.getElementById('new-precio').value);
+            if (precio < 500000) {
+                showToast('El precio mínimo permitido es $500.000 COP.', 'error');
+                return;
+            }
+            db.properties.unshift({
+                id: Date.now(),
+                titulo: document.getElementById('new-titulo').value.trim(),
+                tipo: document.getElementById('new-tipo').value,
+                ciudad: document.getElementById('new-ciudad').value,
+                direccion: document.getElementById('new-direccion').value.trim(),
+                precio,
+                area: Number(document.getElementById('new-area').value || 0),
+                habitaciones: Number(document.getElementById('new-hab').value || 0),
+                banos: Number(document.getElementById('new-banos').value || 0),
+                estado: document.getElementById('new-estado').value,
+                foto: document.getElementById('new-foto').value.trim(),
+                descripcion: document.getElementById('new-desc').value.trim()
+            });
+            saveDB();
+            renderAdminSection();
+            showToast('Inmueble creado.');
+        }
+
+        function filterAdminProps(q) {
+            const term = q.trim().toLowerCase();
+            document.querySelectorAll('.admin-prop-item').forEach((row) => {
+                row.classList.toggle('hidden', term && !(row.dataset.propSearch || '').includes(term));
+            });
+        }
+
+        function togglePropertyPublish(id) {
+            const p = db.properties.find((item) => item.id === id);
+            if (!p) return;
+            p.estado = p.estado === 'Borrador' ? 'Disponible' : 'Borrador';
+            saveDB();
+            renderAdminSection();
+            showToast(`Inmueble actualizado a ${p.estado}.`);
+        }
+
+        function openEditProperty(id) {
+            const p = db.properties.find((item) => item.id === id);
+            if (!p) return;
+            populateCitySelects();
+            document.getElementById('edit-id').value = String(p.id);
+            document.getElementById('edit-titulo').value = p.titulo;
+            document.getElementById('edit-tipo').value = p.tipo;
+            document.getElementById('edit-ciudad').value = p.ciudad;
+            document.getElementById('edit-direccion').value = p.direccion;
+            document.getElementById('edit-precio').value = String(p.precio);
+            document.getElementById('edit-area').value = String(p.area || '');
+            document.getElementById('edit-hab').value = String(p.habitaciones || '');
+            document.getElementById('edit-banos').value = String(p.banos || '');
+            document.getElementById('edit-estado').value = p.estado;
+            document.getElementById('edit-foto').value = p.foto;
+            document.getElementById('edit-desc').value = p.descripcion;
+            openModal('edit-property-modal');
+        }
+
+        function saveEditedProperty(e) {
+            e.preventDefault();
+            const id = Number(document.getElementById('edit-id').value);
+            const precio = Number(document.getElementById('edit-precio').value);
+            if (precio < 500000) {
+                showToast('El precio mínimo es $500.000 COP.', 'error');
+                return;
+            }
+            const p = db.properties.find((item) => item.id === id);
+            if (!p) return;
+            p.titulo = document.getElementById('edit-titulo').value.trim();
+            p.tipo = document.getElementById('edit-tipo').value;
+            p.ciudad = document.getElementById('edit-ciudad').value;
+            p.direccion = document.getElementById('edit-direccion').value.trim();
+            p.precio = precio;
+            p.area = Number(document.getElementById('edit-area').value || 0);
+            p.habitaciones = Number(document.getElementById('edit-hab').value || 0);
+            p.banos = Number(document.getElementById('edit-banos').value || 0);
+            p.estado = document.getElementById('edit-estado').value;
+            p.foto = document.getElementById('edit-foto').value.trim();
+            p.descripcion = document.getElementById('edit-desc').value.trim();
+            saveDB();
+            closeModal('edit-property-modal');
+            renderAdminSection();
+            showToast('Inmueble actualizado.');
+        }
+
+        function askDeleteProperty(id) {
+            const p = db.properties.find((item) => item.id === id);
+            state.pendingDeletePropertyId = id;
+            document.getElementById('delete-confirm-text').textContent = `¿Eliminar "${p?.titulo || 'este inmueble'}" permanentemente?`;
+            openModal('delete-confirm-modal');
+        }
+
+        function confirmDeleteProperty() {
+            if (state.pendingDeletePropertyId === null) return;
+            db.properties = db.properties.filter((p) => p.id !== state.pendingDeletePropertyId);
+            state.pendingDeletePropertyId = null;
+            saveDB();
+            closeModal('delete-confirm-modal');
+            renderAdminSection();
+            showToast('Inmueble eliminado.');
+        }
+
+        function updateProcessStatus(id, status) {
+            const pr = db.processes.find((item) => item.id === id);
+            if (pr) {
+                pr.estado = status;
+                saveDB();
+                showToast('Estado del proceso actualizado.');
+            }
+        }
+
+        function updateInquiryStatus(id, status) {
+            const inq = db.inquiries.find((item) => item.id === id);
+            if (inq) {
+                inq.estado = status;
+                saveDB();
+                showToast('Estado de la solicitud actualizado.');
+            }
+        }
+
+        function updateVisitStatus(id, status) {
+            const v = db.visits.find((item) => item.id === id);
+            if (v) {
+                v.estado = status;
+                saveDB();
+                showToast('Estado de visita actualizado.');
+            }
+        }
+
+        function createLegalDocument(e) {
+            e.preventDefault();
+            const doc = {
+                id: Date.now(),
+                clientId: Number(document.getElementById('doc-client').value),
+                propertyId: Number(document.getElementById('doc-prop').value),
+                template: document.getElementById('doc-template').value,
+                titulo: document.getElementById('doc-title').value.trim(),
+                notas: document.getElementById('doc-notes').value.trim(),
+                firmado: false,
+                fechaFirma: null,
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+            db.documents.unshift(doc);
+            saveDB();
+            renderAdminSection();
+            showToast('Documento legal generado.');
+        }
+
+        function openLegalDocPreview(docId, allowSign) {
+            const doc = db.documents.find((d) => d.id === docId);
+            if (!doc) return;
+            const cli = db.users.find((u) => u.id === doc.clientId);
+            const prop = db.properties.find((p) => p.id === doc.propertyId);
+            state.previewDocId = doc.id;
+
+            const signBtn = document.getElementById('legal-sign-btn');
+            signBtn.classList.toggle('hidden', !(allowSign && !doc.firmado));
+
+            document.getElementById('legal-print-area').textContent = [
+                `HOMEBIT REAL ESTATE COLOMBIA — ${doc.template.toUpperCase()}`,
+                `Título: ${doc.titulo}`,
+                `Fecha de emisión: ${doc.createdAt}`,
+                `PARTES:\n- Compareciente / Cliente: ${cli ? cli.nombres + ' ' + cli.apellidos : 'N/A'} (${cli?.tipoDoc || 'CC'} ${cli?.numDoc || ''})\n- Comercializador: HOMEBIT Real Estate Colombia`,
+                `OBJETO INMOBILIARIO:\n- Inmueble: ${prop?.titulo || 'N/A'} (${prop?.tipo || ''})\n- Ubicación: ${prop?.direccion || ''}, ${prop?.ciudad || ''}\n- Valor: ${formatCOP(prop?.precio || 0)}`,
+                doc.notas ? `CLÁUSULAS ADICIONALES:\n${doc.notas}` : null,
+                doc.firmado ? `ESTADO DE FIRMA: Firmado digitalmente por ${cli?.nombres} ${cli?.apellidos} el ${doc.fechaFirma}.` : 'ESTADO DE FIRMA: Pendiente de firma digital del cliente.'
+            ].filter(Boolean).join('\n\n');
+
+            openModal('legal-preview-modal');
+        }
+
+        function signCurrentDocument() {
+            const doc = db.documents.find((d) => d.id === state.previewDocId);
+            if (!doc) return;
+            doc.firmado = true;
+            doc.fechaFirma = new Date().toISOString().split('T')[0];
+            saveDB();
+            openLegalDocPreview(doc.id, true);
+            renderClientPortalBody();
+            showToast('Documento firmado digitalmente.');
+        }
+
+        function exportInventoryCSV() {
+            const headers = ['ID', 'Titulo', 'Tipo', 'Ciudad', 'Direccion', 'Precio_COP', 'Area_m2', 'Habitaciones', 'Banos', 'Estado'];
+            const rows = db.properties.map((p) => [
+                p.id,
+                `"${String(p.titulo).replace(/"/g, '""')}"`,
+                p.tipo,
+                p.ciudad,
+                `"${String(p.direccion).replace(/"/g, '""')}"`,
+                p.precio,
+                p.area || 0,
+                p.habitaciones || 0,
+                p.banos || 0,
+                p.estado
+            ].join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'homebit_inventario.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Inventario exportado en CSV.');
+        }
+
+        function saveWhatsAppConfig(e) {
+            e.preventDefault();
+            db.whatsapp.number = document.getElementById('wa-number').value.trim().replace(/\D/g, '');
+            db.whatsapp.defaultMessage = document.getElementById('wa-msg').value.trim();
+            saveDB();
+            showToast('Configuración de WhatsApp actualizada.');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                db = loadDB();
+                const user = currentUser();
+                if (user && user.role === 'Administrador' && !state.adminPreviewPublic) {
+                    renderAdminSection();
+                } else if (user && user.role === 'Cliente' && !document.getElementById('client-portal-modal').classList.contains('hidden')) {
+                    renderClientPortalBody();
+                } else {
+                    renderCatalog();
+                }
+            }
+        });
+
+        document.addEventListener('click', () => {
+            document.getElementById('login-dropdown')?.classList.add('hidden');
+            document.getElementById('whatsapp-menu')?.classList.add('hidden');
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateCitySelects();
+            syncRoleViews();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
