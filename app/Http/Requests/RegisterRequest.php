@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'account_type' => ['required', 'string', 'in:Cliente,Administrador'],
+            'account_type' => ['nullable', 'string', 'in:Cliente'],
             'nombres' => ['required', 'string', 'min:2', 'max:100'],
             'apellidos' => ['required', 'string', 'min:2', 'max:100'],
             'tipo_doc' => ['required', 'string', 'in:CC,CE,PAS,NIT'],
@@ -35,7 +35,7 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'account_type.in' => 'Selecciona un tipo de cuenta válido (Cliente o Administrador).',
+            'account_type.in' => 'Solo está permitido el registro público para cuentas de Cliente.',
             'email.unique' => 'Ese correo ya está registrado.',
             'n_doc.unique' => 'Ese número de documento ya está registrado.',
             'nombres.required' => 'Ingresa tus nombres.',

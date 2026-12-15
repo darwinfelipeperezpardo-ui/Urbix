@@ -54,10 +54,10 @@
                     <div class="p-5 rounded-xl bg-ub-white border border-ub-sky-border flex flex-col gap-3 text-center my-auto">
                         <h4 class="font-serif text-lg text-ub-navy">¿Te interesa este inmueble?</h4>
                         <p class="text-xs text-ub-navy-light">Inicia sesión o crea una cuenta de Cliente para agendar visitas privadas o iniciar tu proceso de compra/arriendo.</p>
-                        <button type="button" onclick="closeModalById('property-detail-modal'); openAuthModal('Cliente', 'login');" class="py-2.5 rounded-xl bg-ub-primary text-white text-xs font-semibold">
-                            Iniciar Sesión como Cliente
+                        <button type="button" onclick="closeModalById('property-detail-modal'); openAuthModal('login');" class="py-2.5 rounded-xl bg-ub-primary text-white text-xs font-semibold">
+                            Iniciar Sesión
                         </button>
-                        <button type="button" onclick="closeModalById('property-detail-modal'); openAuthModal('Cliente', 'register');" class="py-2.5 rounded-xl bg-ub-sky-soft text-ub-navy text-xs font-semibold">
+                        <button type="button" onclick="closeModalById('property-detail-modal'); openAuthModal('register');" class="py-2.5 rounded-xl bg-ub-sky-soft text-ub-navy text-xs font-semibold">
                             Crear Cuenta Gratis
                         </button>
                     </div>

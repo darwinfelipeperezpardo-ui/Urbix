@@ -4,20 +4,16 @@
         <button type="button" onclick="closeModalById('auth-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-ub-sky-soft text-ub-navy flex items-center justify-center">✕</button>
         <div class="bg-ub-surface p-6 border-b border-ub-sky-border">
             <span class="text-[10px] font-semibold uppercase tracking-widest text-ub-primary">Urbix Acceso Seguro</span>
-            <h3 id="auth-modal-heading" class="font-serif text-2xl text-ub-navy mt-0.5">Portal Clientes</h3>
-            <div class="grid grid-cols-2 gap-1.5 bg-ub-sky-soft/75 p-1 rounded-xl border border-ub-sky-border mt-4">
-                <button type="button" id="tab-role-client" onclick="setAuthMode('Cliente', document.getElementById('auth-input-mode').value)" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-ub-primary text-white transition-all">Cliente</button>
-                <button type="button" id="tab-role-admin" onclick="setAuthMode('Administrador', document.getElementById('auth-input-mode').value)" class="py-2 px-2.5 rounded-lg text-xs font-semibold text-ub-navy transition-all">Administrador</button>
-            </div>
+            <h3 id="auth-modal-heading" class="font-serif text-2xl text-ub-navy mt-0.5">Iniciar Sesión</h3>
+            <p id="auth-modal-subtitle" class="text-xs text-ub-navy-light mt-1">Ingresa con tu correo y contraseña; el sistema identifica tu perfil automáticamente.</p>
             <div id="client-subtabs" class="flex items-center gap-5 mt-4 pt-3 border-t border-ub-sky-border text-xs">
-                <button type="button" id="subtab-mode-login" onclick="setAuthMode(document.getElementById('auth-input-role').value, 'login')" class="font-semibold text-ub-navy border-b-2 border-ub-turquoise pb-1 transition-all">Iniciar Sesión</button>
-                <button type="button" id="subtab-mode-register" onclick="setAuthMode(document.getElementById('auth-input-role').value, 'register')" class="font-medium text-ub-navy-light pb-1 transition-all">Crear Cuenta</button>
+                <button type="button" id="subtab-mode-login" onclick="setAuthMode('login')" class="font-semibold text-ub-navy border-b-2 border-ub-turquoise pb-1 transition-all">Iniciar Sesión</button>
+                <button type="button" id="subtab-mode-register" onclick="setAuthMode('register')" class="font-medium text-ub-navy-light pb-1 transition-all">Crear Cuenta</button>
             </div>
         </div>
 
         <form id="auth-form" action="{{ route('auth.login') }}" data-login-action="{{ route('auth.login') }}" data-register-action="{{ route('auth.register') }}" method="POST" class="p-6 flex flex-col gap-4">
             @csrf
-            <input type="hidden" name="role" id="auth-input-role" value="Cliente">
             <input type="hidden" name="account_type" id="auth-input-account-type" value="Cliente">
             <input type="hidden" name="mode" id="auth-input-mode" value="login">
 
@@ -42,7 +38,7 @@
             <input type="password" name="password" id="auth-password" required minlength="6" placeholder="Contraseña *" class="w-full px-4 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border text-sm">
 
             <button type="submit" class="w-full bg-ub-primary hover:bg-ub-primary-dark text-white font-semibold text-sm py-3.5 rounded-xl shadow-md">
-                <span id="auth-submit-text">Ingresar al Portal</span>
+                <span id="auth-submit-text">Ingresar a Urbix</span>
             </button>
         </form>
     </div>

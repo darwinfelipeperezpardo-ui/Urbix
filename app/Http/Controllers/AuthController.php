@@ -16,7 +16,6 @@ class AuthController extends Controller
 {
     public function login(LoginRequest $request): RedirectResponse
     {
-        $role = $request->string('role')->toString();
         $email = $request->string('email')->trim()->lower()->toString();
         $password = $request->string('password')->toString();
 
@@ -24,7 +23,6 @@ class AuthController extends Controller
             ->with('roles')
             ->where('correo', $email)
             ->where('estado', true)
-            ->whereHas('roles', fn ($query) => $query->where('nombre', $role))
             ->first();
 
         if (! $usuario || ! Hash::check($password, $usuario->contrasena)) {
@@ -42,16 +40,11 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $accountType = $validated['account_type'];
 
-        $usuario = DB::transaction(function () use ($validated, $accountType): Usuario {
-            $roleDescription = $accountType === 'Administrador'
-                ? 'Gestor operativo y administrador Urbix'
-                : 'Usuario comprador o arrendatario';
-
+        $usuario = DB::transaction(function () use ($validated): Usuario {
             $rol = Rol::firstOrCreate(
-                ['nombre' => $accountType],
-                ['descripcion' => $roleDescription, 'estado' => true]
+                ['nombre' => 'Cliente'],
+                ['descripcion' => 'Usuario comprador o arrendatario', 'estado' => true]
             );
 
             $usuario = Usuario::create([

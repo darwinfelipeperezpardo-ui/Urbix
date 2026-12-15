@@ -215,11 +215,8 @@
                 </p>
                 @guest
                     <div class="flex flex-wrap gap-3">
-                        <button type="button" onclick="openAuthModal('Cliente', 'register')" class="px-5 py-3 rounded-xl bg-ub-turquoise text-ub-navy text-xs font-bold hover:bg-ub-sky-accent transition-colors">
-                            Crear Cuenta Cliente
-                        </button>
-                        <button type="button" onclick="openAuthModal('Administrador', 'register')" class="px-5 py-3 rounded-xl border border-ub-sky-accent/40 text-white text-xs font-semibold hover:bg-white/10 transition-colors">
-                            Crear Cuenta Administrador
+                        <button type="button" onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-ub-turquoise text-ub-navy text-xs font-bold hover:bg-ub-sky-accent transition-colors">
+                            Crear Cuenta de Cliente
                         </button>
                     </div>
                 @endguest

@@ -16,15 +16,17 @@ beforeEach(function (): void {
     $this->seed(UrbixSeeder::class);
 });
 
-it('renders the urbix home page without demo controls, empresa portal, db engine names, or homebit references', function (): void {
+it('renders the urbix home page with unified login and client-only registration', function (): void {
     $response = $this->get(route('home'));
 
     $response->assertOk()
         ->assertSee('URBIX')
         ->assertSee('Portafolio Urbix')
         ->assertSee('Residencia Altos del Chicó')
-        ->assertSee('Portal Clientes')
-        ->assertSee('Acceso Administrador')
+        ->assertSee('Ingresar')
+        ->assertSee('Crear Cuenta')
+        ->assertDontSee('Acceso Administrador')
+        ->assertDontSee('Crear Cuenta Administrador')
         ->assertDontSee('Portal Empresas')
         ->assertDontSee('Proyecto Villa Santos En Borrador')
         ->assertDontSee('Autocompletar Demo')
@@ -57,7 +59,22 @@ it('serves the cities api endpoint with filtering', function (): void {
         ->assertJsonMissing(['Bogotá']);
 });
 
-it('registers clients and administrators directly and redirects each to its dedicated panel', function (): void {
+it('registers only clients publicly and blocks public administrator registration', function (): void {
+    $blockedAdminReg = $this->post(route('auth.register'), [
+        'account_type' => 'Administrador',
+        'nombres' => 'Lucía',
+        'apellidos' => 'Pardo',
+        'tipo_doc' => 'CC',
+        'n_doc' => '1090807060',
+        'telefono' => '3157778899',
+        'email' => 'lucia.admin@urbix.com',
+        'password' => 'Urbix2026*',
+    ]);
+
+    $blockedAdminReg->assertSessionHasErrors('account_type');
+    $this->assertGuest();
+    expect(Usuario::where('correo', 'lucia.admin@urbix.com')->exists())->toBeFalse();
+
     $clientResponse = $this->post(route('auth.register'), [
         'account_type' => 'Cliente',
         'nombres' => 'Andrés',
@@ -74,31 +91,11 @@ it('registers clients and administrators directly and redirects each to its dedi
 
     $cliente = Usuario::where('correo', 'andres.ramirez@urbix.com')->firstOrFail();
     expect($cliente->isClient())->toBeTrue();
-
-    $this->post(route('auth.logout'));
-
-    $adminResponse = $this->post(route('auth.register'), [
-        'account_type' => 'Administrador',
-        'nombres' => 'Lucía',
-        'apellidos' => 'Pardo',
-        'tipo_doc' => 'CC',
-        'n_doc' => '1090807060',
-        'telefono' => '3157778899',
-        'email' => 'lucia.admin@urbix.com',
-        'password' => 'Urbix2026*',
-    ]);
-
-    $adminResponse->assertRedirect(route('admin.dashboard'));
-    $this->assertAuthenticated();
-
-    $newAdmin = Usuario::where('correo', 'lucia.admin@urbix.com')->firstOrFail();
-    expect($newAdmin->isAdmin())->toBeTrue();
-    expect($newAdmin->nombreCompleto())->toBe('Lucía Pardo');
+    expect($cliente->isAdmin())->toBeFalse();
 });
 
-it('authenticates administrators with email and password only and blocks non-admin roles', function (): void {
+it('authenticates from a single unified login and routes automatically by role', function (): void {
     $wrongPassword = $this->post(route('auth.login'), [
-        'role' => 'Administrador',
         'email' => 'admin@urbix.com',
         'password' => 'wrong-password',
     ]);
@@ -106,22 +103,30 @@ it('authenticates administrators with email and password only and blocks non-adm
     $wrongPassword->assertRedirect(route('home'))->assertSessionHas('error');
     $this->assertGuest();
 
-    $nonAdmin = $this->post(route('auth.login'), [
-        'role' => 'Administrador',
+    $inactive = $this->post(route('auth.login'), [
+        'email' => 'inactivo@urbix.com',
+        'password' => 'Urbix2026*',
+    ]);
+
+    $inactive->assertRedirect(route('home'))->assertSessionHas('error');
+    $this->assertGuest();
+
+    $clientLogin = $this->post(route('auth.login'), [
         'email' => 'sofia.valdivia@urbix.com',
         'password' => 'Urbix2026*',
     ]);
 
-    $nonAdmin->assertRedirect(route('home'))->assertSessionHas('error');
-    $this->assertGuest();
+    $clientLogin->assertRedirect(route('cliente.dashboard'));
+    $this->assertAuthenticated();
 
-    $valid = $this->post(route('auth.login'), [
-        'role' => 'Administrador',
+    $this->post(route('auth.logout'));
+
+    $adminLogin = $this->post(route('auth.login'), [
         'email' => 'admin@urbix.com',
         'password' => 'Urbix2026*',
     ]);
 
-    $valid->assertRedirect(route('admin.dashboard'));
+    $adminLogin->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticated();
 });
 
@@ -290,6 +295,21 @@ it('supports admin panel operations: properties CRUD, chat with clients, legal d
         ->getJson(route('cliente.chat.index'))
         ->assertOk()
         ->assertJsonFragment(['mensaje' => 'Te envío la ficha técnica solicitada.']);
+
+    // Non-admin cannot create another administrator
+    $this->actingAs($cliente)
+        ->post(route('admin.usuarios.store'), [
+            'rol' => 'Administrador',
+            'nombre' => 'Intruso',
+            'apellido' => 'Test',
+            'tipo_documento' => 'CC',
+            'n_documento' => '1099880000',
+            'telefono' => '3120000000',
+            'correo' => 'intruso@urbix.com',
+            'password' => 'Urbix2026*',
+        ])
+        ->assertRedirect(route('home'));
+    expect(Usuario::where('correo', 'intruso@urbix.com')->exists())->toBeFalse();
 
     // Admin creates user (Cliente/Admin only)
     $this->actingAs($admin)

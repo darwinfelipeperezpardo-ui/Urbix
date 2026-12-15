@@ -91,14 +91,14 @@ function toggleMobileMenu() {
     document.getElementById('mobile-menu')?.classList.toggle('hidden');
 }
 
-function openAuthModal(role = 'Cliente', mode = 'login') {
+function openAuthModal(modeOrRole = 'login', maybeMode = null) {
     document.getElementById('login-dropdown-menu')?.classList.add('hidden');
-    setAuthMode(role, mode);
+    const resolvedMode = maybeMode ?? (modeOrRole === 'register' ? 'register' : 'login');
+    setAuthMode(resolvedMode);
     openModalById('auth-modal');
 }
 
-function setAuthMode(role, mode) {
-    const isAdmin = role === 'Administrador';
+function setAuthMode(mode = 'login') {
     const isRegister = mode === 'register';
 
     const authForm = document.getElementById('auth-form');
@@ -108,15 +108,11 @@ function setAuthMode(role, mode) {
             : authForm.dataset.loginAction;
     }
 
-    const roleInput = document.getElementById('auth-input-role');
     const accountTypeInput = document.getElementById('auth-input-account-type');
     const modeInput = document.getElementById('auth-input-mode');
 
-    if (roleInput) {
-        roleInput.value = isAdmin ? 'Administrador' : 'Cliente';
-    }
     if (accountTypeInput) {
-        accountTypeInput.value = isAdmin ? 'Administrador' : 'Cliente';
+        accountTypeInput.value = 'Cliente';
     }
     if (modeInput) {
         modeInput.value = isRegister ? 'register' : 'login';
@@ -124,22 +120,14 @@ function setAuthMode(role, mode) {
 
     const heading = document.getElementById('auth-modal-heading');
     if (heading) {
-        if (isAdmin) {
-            heading.textContent = isRegister ? 'Crear Cuenta Administrador' : 'Acceso Administrador';
-        } else {
-            heading.textContent = isRegister ? 'Crear Cuenta de Cliente' : 'Portal Clientes';
-        }
+        heading.textContent = isRegister ? 'Crear Cuenta de Cliente' : 'Iniciar Sesión';
     }
 
-    const btnClient = document.getElementById('tab-role-client');
-    const btnAdmin = document.getElementById('tab-role-admin');
-    const activeTabClass = 'py-2 px-2.5 rounded-lg text-xs font-semibold bg-ub-primary text-white shadow-sm transition-all';
-    const activeAdminClass = 'py-2 px-2.5 rounded-lg text-xs font-semibold bg-ub-navy text-white shadow-sm transition-all';
-    const inactiveTabClass = 'py-2 px-2.5 rounded-lg text-xs font-semibold text-ub-navy hover:text-ub-primary transition-all';
-
-    if (btnClient && btnAdmin) {
-        btnClient.className = !isAdmin ? activeTabClass : inactiveTabClass;
-        btnAdmin.className = isAdmin ? activeAdminClass : inactiveTabClass;
+    const subtitle = document.getElementById('auth-modal-subtitle');
+    if (subtitle) {
+        subtitle.textContent = isRegister
+            ? 'Regístrate para agendar visitas, chatear con un asesor y seguir tus procesos.'
+            : 'Ingresa con tu correo y contraseña; el sistema identifica tu perfil automáticamente.';
     }
 
     const subLogin = document.getElementById('subtab-mode-login');
@@ -163,11 +151,7 @@ function setAuthMode(role, mode) {
 
     const submitText = document.getElementById('auth-submit-text');
     if (submitText) {
-        if (isRegister) {
-            submitText.textContent = isAdmin ? 'Crear Cuenta Administrador' : 'Crear Cuenta';
-        } else {
-            submitText.textContent = isAdmin ? 'Ingresar como Administrador' : 'Ingresar al Portal';
-        }
+        submitText.textContent = isRegister ? 'Crear Cuenta' : 'Ingresar a Urbix';
     }
 }
 

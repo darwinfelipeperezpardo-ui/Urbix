@@ -36,36 +36,14 @@
 
                 <div class="flex items-center gap-2.5">
                     @guest
-                        <button type="button" onclick="openAuthModal('Cliente', 'register')" class="hidden md:inline-flex items-center gap-1.5 border border-ub-sky-border hover:border-ub-primary bg-ub-white text-ub-navy text-xs font-semibold px-3.5 py-2.5 rounded-full">
+                        <button type="button" onclick="openAuthModal('register')" class="hidden md:inline-flex items-center gap-1.5 border border-ub-sky-border hover:border-ub-primary bg-ub-white text-ub-navy text-xs font-semibold px-3.5 py-2.5 rounded-full">
                             <i data-lucide="user-plus" class="w-3.5 h-3.5 text-ub-primary"></i>
                             <span>Crear Cuenta</span>
                         </button>
-                        <div class="relative">
-                            <button type="button" onclick="toggleLoginDropdown(event)" class="inline-flex items-center gap-2 border border-ub-sky-border bg-ub-sky-soft/85 text-ub-navy text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full">
-                                <i data-lucide="user-circle" class="w-4 h-4 text-ub-primary"></i>
-                                <span>Ingresar</span>
-                            </button>
-                            <div id="login-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2.5 w-72 bg-ub-white rounded-2xl shadow-2xl border border-ub-sky-border p-2 z-50">
-                                <button type="button" onclick="openAuthModal('Cliente', 'login')" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-ub-sky-soft/75">
-                                    <div class="w-9 h-9 rounded-lg bg-ub-sky-soft text-ub-primary flex items-center justify-center shrink-0">
-                                        <i data-lucide="home" class="w-4 h-4"></i>
-                                    </div>
-                                    <div>
-                                        <span class="block text-xs font-semibold text-ub-navy">Portal Clientes</span>
-                                        <span class="block text-[11px] text-ub-navy-light/75">Visitas, procesos y chat directo</span>
-                                    </div>
-                                </button>
-                                <button type="button" onclick="openAuthModal('Administrador', 'login')" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-ub-sky-soft/75 mt-1">
-                                    <div class="w-9 h-9 rounded-lg bg-ub-navy text-ub-turquoise flex items-center justify-center shrink-0">
-                                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                    </div>
-                                    <div>
-                                        <span class="block text-xs font-semibold text-ub-navy">Acceso Administrador</span>
-                                        <span class="block text-[11px] text-ub-navy-light/75">Gestión operativa integral</span>
-                                    </div>
-                                </button>
-                            </div>
-                        </div>
+                        <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-2 border border-ub-sky-border hover:border-ub-primary bg-ub-sky-soft/85 text-ub-navy text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full">
+                            <i data-lucide="user-circle" class="w-4 h-4 text-ub-primary"></i>
+                            <span>Ingresar</span>
+                        </button>
                     @else
                         @php($authUser = auth()->user())
                         @php($authUser->loadMissing('roles'))
