@@ -29,6 +29,8 @@ class Inmueble extends Model
         'banos',
         'garajes',
         'estado',
+        'destacado',
+        'vistas_count',
     ];
 
     /**
@@ -42,6 +44,8 @@ class Inmueble extends Model
             'habitaciones' => 'integer',
             'banos' => 'integer',
             'garajes' => 'integer',
+            'destacado' => 'boolean',
+            'vistas_count' => 'integer',
         ];
     }
 
@@ -49,6 +53,12 @@ class Inmueble extends Model
     protected function published(Builder $query): Builder
     {
         return $query->where('estado', '!=', 'Borrador');
+    }
+
+    #[Scope]
+    protected function featured(Builder $query): Builder
+    {
+        return $query->published()->where('destacado', true);
     }
 
     public function fotografias(): HasMany

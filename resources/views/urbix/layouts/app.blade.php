@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Urbix | Gestión Inmobiliaria & Arquitectura Residencial')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-ub-white text-ub-navy font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-ub-white text-ub-navy font-sans antialiased min-h-screen flex flex-col" data-cities-url="{{ route('api.ciudades') }}">
 
     <div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-[90] flex flex-col gap-3 pointer-events-none max-w-sm w-full"></div>
 

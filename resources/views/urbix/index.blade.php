@@ -59,11 +59,11 @@
                     </p>
                 </div>
 
-                <div class="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-sky-200">
-                    <form onsubmit="event.preventDefault(); filterPropertiesDOM(); document.getElementById('propiedades').scrollIntoView({behavior:'smooth'});" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+                <div class="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-ub-sky-border">
+                    <form id="hero-search-form" data-track-search-url="{{ route('api.preferencias.search') }}" onsubmit="event.preventDefault(); filterPropertiesDOM(true); document.getElementById('propiedades').scrollIntoView({behavior:'smooth'});" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
                         <div class="px-3.5 py-2 rounded-xl bg-white border border-sky-100">
                             <label for="search-location" class="block text-[11px] uppercase font-bold text-ub-navy-light mb-1">Ciudad</label>
-                            <select id="search-location" data-city-select="filter" onchange="filterPropertiesDOM()" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
+                            <select id="search-location" data-city-select="filter" onchange="filterPropertiesDOM(true)" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
                                 <option value="all">Todas las ciudades</option>
                                 @foreach ($ciudades as $ciudad)
                                     <option value="{{ $ciudad }}">{{ $ciudad }}</option>
@@ -72,7 +72,7 @@
                         </div>
                         <div class="px-3.5 py-2 rounded-xl bg-white border border-sky-100">
                             <label for="search-type" class="block text-[11px] uppercase font-bold text-ub-navy-light mb-1">Tipo de Inmueble</label>
-                            <select id="search-type" onchange="filterPropertiesDOM()" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
+                            <select id="search-type" onchange="filterPropertiesDOM(true)" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
                                 <option value="all">Todos los tipos</option>
                                 <option value="Casa">Casa</option>
                                 <option value="Apartamento">Apartamento</option>
@@ -80,7 +80,7 @@
                         </div>
                         <div class="px-3.5 py-2 rounded-xl bg-white border border-sky-100">
                             <label for="search-budget" class="block text-[11px] uppercase font-bold text-ub-navy-light mb-1">Presupuesto Máximo</label>
-                            <select id="search-budget" onchange="filterPropertiesDOM()" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
+                            <select id="search-budget" onchange="filterPropertiesDOM(true)" class="ub-hero-select w-full text-sm font-semibold text-ub-navy focus:outline-none">
                                 <option value="all">Cualquier valor (COP)</option>
                                 <option value="600000000">Hasta $600.000.000 COP</option>
                                 <option value="1500000000">Hasta $1.500.000.000 COP</option>
@@ -100,6 +100,71 @@
             </div>
         </div>
     </section>
+
+    @if ($featuredProperties->isNotEmpty())
+        <section id="destacados" class="py-14 bg-ub-surface border-b border-ub-sky-border">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-ub-primary">Selección Especial</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl text-ub-navy mt-1">Inmuebles Destacados</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach ($featuredProperties as $feat)
+                        @php
+                            $featPhoto = $feat->coverPhotoUrl();
+                            $featList = $feat->fotografias
+                                ->map(fn ($foto): string => \App\Models\Inmueble::resolvePhotoUrl($foto->url))
+                                ->values();
+                            if ($featList->isEmpty()) {
+                                $featList = collect([$featPhoto]);
+                            }
+                            $featPrice = $feat->formattedPrice();
+                        @endphp
+                        <article
+                            class="property-card-item bg-ub-white rounded-3xl overflow-hidden border-2 border-ub-turquoise/60 shadow-md flex flex-col"
+                            data-id="{{ $feat->id_inmueble }}"
+                            data-track-view-url="{{ route('api.inmuebles.track-view', $feat) }}"
+                            data-titulo="{{ $feat->titulo }}"
+                            data-type="{{ $feat->tipo_inmueble }}"
+                            data-city="{{ $feat->ciudad }}"
+                            data-direccion="{{ $feat->direccion }}"
+                            data-price="{{ (int) $feat->precio }}"
+                            data-precio-fmt="{{ $featPrice }}"
+                            data-estado="{{ $feat->estado }}"
+                            data-foto="{{ $featPhoto }}"
+                            data-fotos='@json($featList)'
+                            data-area="{{ $feat->area_m2 }}"
+                            data-hab="{{ $feat->habitaciones }}"
+                            data-banos="{{ $feat->banos }}"
+                            data-garajes="{{ $feat->garajes }}"
+                            data-desc="{{ $feat->descripcion }}"
+                            data-search="{{ mb_strtolower($feat->titulo.' '.$feat->ciudad.' '.$feat->direccion.' '.$feat->tipo_inmueble) }}"
+                        >
+                            <div class="relative h-52 overflow-hidden bg-ub-navy">
+                                <img src="{{ $featPhoto }}" alt="{{ $feat->titulo }}" class="w-full h-full object-cover">
+                                <div class="absolute top-3 left-3 flex items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-ub-turquoise text-ub-navy">Destacado</span>
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/90 text-white">{{ $feat->estado }}</span>
+                                </div>
+                            </div>
+                            <div class="p-5 flex flex-col flex-1 justify-between gap-3">
+                                <div>
+                                    <p class="text-[11px] font-semibold uppercase text-ub-primary">{{ $feat->ciudad }} &bull; {{ $feat->tipo_inmueble }}</p>
+                                    <h3 class="font-serif text-lg text-ub-navy mt-1">{{ $feat->titulo }}</h3>
+                                </div>
+                                <div class="pt-3 border-t border-ub-sky-soft flex items-center justify-between gap-2">
+                                    <p class="font-serif text-lg font-bold text-ub-primary">{{ $featPrice }}</p>
+                                    <button type="button" onclick="openDetailFromCard(this)" class="px-3.5 py-2 rounded-xl bg-ub-primary text-white text-xs font-semibold">
+                                        Ver Detalles
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section id="propiedades" class="py-16 lg:py-24 bg-ub-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -140,6 +205,7 @@
                     <article
                         class="property-card-item group bg-ub-white rounded-3xl overflow-hidden border border-ub-sky-border/80 shadow-sm hover:shadow-xl transition-all flex flex-col"
                         data-id="{{ $prop->id_inmueble }}"
+                        data-track-view-url="{{ route('api.inmuebles.track-view', $prop) }}"
                         data-titulo="{{ $prop->titulo }}"
                         data-type="{{ $prop->tipo_inmueble }}"
                         data-city="{{ $prop->ciudad }}"

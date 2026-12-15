@@ -33,8 +33,8 @@
                     <p class="font-serif text-3xl text-ub-navy mt-1">{{ $visits->count() }}</p>
                 </div>
                 <div class="bg-ub-white p-4 rounded-2xl border border-ub-sky-border">
-                    <p class="text-[11px] uppercase text-ub-navy-light font-semibold">Solicitudes</p>
-                    <p class="font-serif text-3xl text-ub-turquoise-dark mt-1">{{ $inquiries->count() }}</p>
+                    <p class="text-[11px] uppercase text-ub-navy-light font-semibold">Notificaciones</p>
+                    <p class="font-serif text-3xl text-ub-turquoise-dark mt-1">{{ $unreadNotificationsCount }}</p>
                 </div>
                 <div class="bg-ub-white p-4 rounded-2xl border border-ub-sky-border">
                     <p class="text-[11px] uppercase text-ub-navy-light font-semibold">Mensajes sin leer</p>
@@ -44,6 +44,12 @@
 
             <div class="flex flex-wrap gap-2">
                 <button type="button" data-panel-tab="procesos">Procesos y Documentos</button>
+                <button type="button" data-panel-tab="notificaciones">
+                    Notificaciones
+                    @if ($unreadNotificationsCount > 0)
+                        <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-amber-400 text-ub-navy font-bold">{{ $unreadNotificationsCount }}</span>
+                    @endif
+                </button>
                 <button type="button" data-panel-tab="chat">
                     Chat con Asesor
                     @if ($unreadChatCount > 0)
@@ -74,30 +80,92 @@
                     </form>
                 </div>
 
-                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3">
-                    <h2 class="font-serif text-xl text-ub-navy">Historial de Expedientes</h2>
+                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-4">
+                    <div>
+                        <h2 class="font-serif text-xl text-ub-navy">Seguimiento de mis Procesos con el Administrador</h2>
+                        <p class="text-xs text-ub-navy-light mt-0.5">Consulta en tiempo real en qué etapa va cada solicitud, las notas del administrador y tus documentos.</p>
+                    </div>
+
                     @forelse ($processes as $process)
-                        <div class="p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-3">
-                            <div class="flex flex-wrap justify-between items-center gap-2">
+                        @php
+                            $steps = $process->tipo_proceso === 'Visita Comercial'
+                                ? ['Activo', 'Cerrado']
+                                : ['En Estudio', 'Aprobado', 'En Escrituración', 'Cerrado'];
+                            $currentStepIdx = array_search($process->estado, $steps, true);
+                            $isRejected = $process->estado === 'Rechazado';
+                        @endphp
+                        <div class="p-5 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-4">
+                            <div class="flex flex-wrap justify-between items-start gap-2">
                                 <div>
                                     <p class="font-semibold text-sm text-ub-navy">
                                         Expediente #{{ $process->id_proceso }} &bull; {{ $process->inmueble?->titulo }} ({{ $process->tipo_proceso }})
                                     </p>
-                                    <p class="text-xs text-ub-navy-light">
+                                    <p class="text-xs text-ub-navy-light mt-0.5">
                                         {{ $process->inmueble?->ciudad }} &bull; {{ $process->inmueble?->formattedPrice() }} &bull; Inicio: {{ $process->fecha_inicio?->format('Y-m-d') }}
+                                        @if ($process->fecha_fin)
+                                            &bull; Cierre: {{ $process->fecha_fin->format('Y-m-d') }}
+                                        @endif
                                     </p>
                                 </div>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-ub-sky-soft text-ub-primary">{{ $process->estado }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $isRejected ? 'bg-red-100 text-red-700' : 'bg-ub-sky-soft text-ub-primary' }}">
+                                        {{ $process->estado }}
+                                    </span>
+                                    <button type="button" onclick="document.querySelector('[data-panel-tab=&quot;chat&quot;]')?.click()" class="px-3 py-1 rounded-xl bg-ub-navy text-white text-[11px] font-semibold">
+                                        Consultar en Chat
+                                    </button>
+                                </div>
                             </div>
+
+                            <!-- Línea de progreso del proceso -->
+                            @if ($isRejected)
+                                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                                    Este expediente fue marcado como <strong>Rechazado</strong>. Revisa las observaciones del administrador o escríbele por el chat.
+                                </div>
+                            @else
+                                <div class="grid grid-cols-2 sm:grid-cols-{{ count($steps) }} gap-2">
+                                    @foreach ($steps as $idx => $stepLabel)
+                                        @php
+                                            $done = $currentStepIdx !== false && $idx < $currentStepIdx;
+                                            $active = $currentStepIdx !== false && $idx === $currentStepIdx;
+                                        @endphp
+                                        <div class="p-2.5 rounded-xl border text-[11px] flex items-center gap-2 {{ $active ? 'bg-ub-primary text-white border-ub-primary font-bold shadow-sm' : ($done ? 'bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold' : 'bg-white text-ub-navy-light border-ub-sky-border') }}">
+                                            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $active ? 'bg-white text-ub-primary' : ($done ? 'bg-emerald-600 text-white' : 'bg-ub-sky-soft text-ub-navy') }}">
+                                                {{ $done ? '✓' : ($idx + 1) }}
+                                            </span>
+                                            <span>{{ $stepLabel }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @if ($process->observacion_admin)
+                                <div class="p-3 rounded-xl bg-white border border-ub-turquoise/60 text-xs">
+                                    <p class="font-bold text-ub-navy">Nota del Administrador:</p>
+                                    <p class="text-ub-navy-light mt-0.5">{{ $process->observacion_admin }}</p>
+                                </div>
+                            @endif
+
+                            @if ($process->visitas->isNotEmpty())
+                                <div class="text-xs text-ub-navy-light flex flex-wrap gap-2 items-center">
+                                    <span class="font-semibold text-ub-navy">Visitas vinculadas:</span>
+                                    @foreach ($process->visitas as $pv)
+                                        <span class="px-2.5 py-1 rounded-lg bg-white border border-ub-sky-border">
+                                            {{ $pv->fecha_visita?->format('Y-m-d h:i A') }} ({{ $pv->estado }})
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
 
                             @if ($process->documentos->isNotEmpty())
                                 <div class="pt-3 border-t border-ub-sky-border/70 flex flex-wrap gap-2 items-center">
                                     <span class="text-[11px] font-semibold text-ub-navy-light">Documentos asociados:</span>
                                     @foreach ($process->documentos as $doc)
-                                        <a href="{{ route('documentos.show', $doc) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ub-white border border-ub-sky-border hover:border-ub-primary text-xs font-semibold text-ub-navy">
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ub-white border border-ub-sky-border text-xs">
                                             <i data-lucide="file-text" class="w-3.5 h-3.5 text-ub-primary"></i>
-                                            <span>{{ $doc->titulo }}</span>
-                                        </a>
+                                            <a href="{{ route('documentos.show', $doc) }}" class="font-semibold text-ub-navy hover:text-ub-primary">{{ $doc->titulo }}</a>
+                                            <a href="{{ route('documentos.pdf', $doc) }}" class="ml-1 px-2 py-0.5 rounded bg-ub-sky-soft text-ub-primary font-bold text-[10px]">PDF</a>
+                                        </div>
                                     @endforeach
                                 </div>
                             @endif
@@ -106,6 +174,38 @@
                         <p class="text-xs text-ub-navy-light">Todavía no has iniciado procesos de compra o arriendo.</p>
                     @endforelse
                 </div>
+            </div>
+
+            <!-- NOTIFICACIONES COMERCIALES -->
+            <div data-panel-section="notificaciones" class="hidden bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ub-sky-border">
+                    <div>
+                        <h2 class="font-serif text-xl text-ub-navy">Notificaciones de Citas, Procesos y Recomendaciones</h2>
+                        <p class="text-xs text-ub-navy-light">Alertas automáticas cuando el administrador actualiza tus citas, expedientes o documentos.</p>
+                    </div>
+                    @if ($unreadNotificationsCount > 0)
+                        <form action="{{ route('cliente.notificaciones.leer') }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-ub-primary text-white text-xs font-semibold">Marcar todas como leídas</button>
+                        </form>
+                    @endif
+                </div>
+
+                @forelse ($notifications as $notif)
+                    <div class="p-4 rounded-2xl border text-xs flex flex-wrap justify-between items-start gap-2 {{ $notif->leida ? 'bg-ub-surface border-ub-sky-border' : 'bg-ub-sky-soft/60 border-ub-primary' }}">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-full bg-ub-navy text-white text-[10px] uppercase font-bold">{{ $notif->tipo }}</span>
+                                <p class="font-bold text-sm text-ub-navy">{{ $notif->titulo }}</p>
+                            </div>
+                            <p class="text-ub-navy-light mt-1">{{ $notif->mensaje }}</p>
+                        </div>
+                        <span class="text-[11px] text-ub-navy-light">{{ $notif->created_at?->format('Y-m-d H:i') }}</span>
+                    </div>
+                @empty
+                    <p class="text-xs text-ub-navy-light">No tienes notificaciones todavía.</p>
+                @endforelse
             </div>
 
             <!-- CHAT CON ASESOR -->

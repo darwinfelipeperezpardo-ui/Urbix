@@ -28,12 +28,18 @@
                 <input type="number" name="garajes" id="edit-prop-garajes" min="0" placeholder="Garajes" class="px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
             </div>
 
-            <select name="estado" id="edit-prop-estado" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
+            <select name="estado" id="edit-prop-estado" class="px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
                 <option value="Disponible">Disponible</option>
                 <option value="Borrador">Borrador</option>
                 <option value="Reservado">Reservado</option>
                 <option value="Vendido">Vendido</option>
+                <option value="Arrendado">Arrendado</option>
             </select>
+
+            <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border cursor-pointer">
+                <input type="checkbox" name="destacado" id="edit-prop-destacado" value="1" class="rounded border-ub-sky-border text-ub-primary">
+                <span class="font-semibold text-ub-navy">Marcar como inmueble destacado</span>
+            </label>
 
             <label for="edit-prop-foto-archivo" class="sm:col-span-2 cursor-pointer rounded-2xl border-2 border-dashed border-ub-sky-border hover:border-ub-primary bg-ub-surface p-3.5 flex flex-wrap items-center justify-between gap-3 transition-colors">
                 <div class="flex items-center gap-3">

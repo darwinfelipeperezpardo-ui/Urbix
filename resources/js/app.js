@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClientChat();
     initAdminChat();
     initImageUploadPreviews();
+    initAdminSearchFilters();
 });
 
 function showToast(title, message, type = 'success') {
@@ -155,14 +156,14 @@ function setAuthMode(mode = 'login') {
     }
 }
 
-function filterPropertiesDOM() {
+function filterPropertiesDOM(trackSearch = false) {
     const city = document.getElementById('search-location')?.value || 'all';
     const type = document.getElementById('search-type')?.value || 'all';
     const budget = document.getElementById('search-budget')?.value || 'all';
     const keyword = (document.getElementById('catalog-keyword-input')?.value || '').trim().toLowerCase();
 
     let visibleCount = 0;
-    document.querySelectorAll('.property-card-item').forEach((card) => {
+    document.querySelectorAll('#properties-grid .property-card-item').forEach((card) => {
         const matchCity = city === 'all' || card.dataset.city === city;
         const matchType = type === 'all' || card.dataset.type === type;
         const matchBudget = budget === 'all' || Number(card.dataset.price) <= Number(budget);
@@ -178,6 +179,27 @@ function filterPropertiesDOM() {
     const countLabel = document.getElementById('catalog-count-label');
     if (countLabel) {
         countLabel.textContent = `Mostrando ${visibleCount} inmuebles publicados en Urbix`;
+    }
+
+    if (trackSearch) {
+        const searchForm = document.getElementById('hero-search-form');
+        const trackUrl = searchForm?.dataset.trackSearchUrl;
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        if (trackUrl && (city !== 'all' || type !== 'all' || budget !== 'all')) {
+            fetch(trackUrl, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    ciudad: city,
+                    tipo_inmueble: type,
+                    presupuesto_max: budget !== 'all' ? Number(budget) : null,
+                }),
+            }).catch(() => {});
+        }
     }
 }
 
@@ -274,6 +296,18 @@ function openDetailFromCard(btn) {
     if (idProceso) idProceso.value = propId;
     if (idVisita) idVisita.value = propId;
 
+    const trackViewUrl = card.dataset.trackViewUrl;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    if (trackViewUrl) {
+        fetch(trackViewUrl, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf,
+            },
+        }).catch(() => {});
+    }
+
     openModalById('property-detail-modal');
 }
 
@@ -308,6 +342,11 @@ function openEditFromRow(btn) {
     document.getElementById('edit-prop-precio').value = row.dataset.price;
     document.getElementById('edit-prop-estado').value = row.dataset.estado;
     document.getElementById('edit-prop-descripcion').value = row.dataset.desc;
+
+    const editDestacado = document.getElementById('edit-prop-destacado');
+    if (editDestacado) {
+        editDestacado.checked = row.dataset.destacado === '1';
+    }
 
     const editPreview = document.getElementById('edit-prop-preview');
     if (editPreview) {
@@ -445,7 +484,8 @@ async function syncCitiesFromApi() {
     }
 
     try {
-        const response = await fetch('/api/ciudades', {
+        const citiesUrl = document.body.dataset.citiesUrl || '/api/ciudades';
+        const response = await fetch(citiesUrl, {
             headers: { Accept: 'application/json' },
         });
         if (!response.ok) {
@@ -501,6 +541,113 @@ window.resetFilters = resetFilters;
 window.openDetailFromCard = openDetailFromCard;
 window.openEditFromRow = openEditFromRow;
 window.openWhatsAppQuick = openWhatsAppQuick;
+window.openClientHistoryModal = openClientHistoryModal;
+
+function initAdminSearchFilters() {
+    document.querySelectorAll('[data-filter-target]').forEach((input) => {
+        const selector = input.dataset.filterTarget;
+        if (!selector) {
+            return;
+        }
+        input.addEventListener('input', () => {
+            const term = input.value.trim().toLowerCase();
+            document.querySelectorAll(selector).forEach((row) => {
+                const match = !term || (row.dataset.search || '').includes(term);
+                row.classList.toggle('hidden', !match);
+            });
+        });
+    });
+}
+
+async function openClientHistoryModal(url) {
+    const titleEl = document.getElementById('client-history-title');
+    const subEl = document.getElementById('client-history-subtitle');
+    const bodyEl = document.getElementById('client-history-body');
+    if (!bodyEl) {
+        return;
+    }
+
+    bodyEl.innerHTML = '';
+    const loading = document.createElement('p');
+    loading.className = 'text-ub-navy-light';
+    loading.textContent = 'Cargando historial comercial...';
+    bodyEl.appendChild(loading);
+    openModalById('client-history-modal');
+
+    try {
+        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!res.ok) {
+            throw new Error('Error al consultar historial');
+        }
+        const data = await res.json();
+        if (titleEl) {
+            titleEl.textContent = `Historial Comercial: ${data.cliente?.nombre || ''}`;
+        }
+        if (subEl) {
+            subEl.textContent = `${data.cliente?.correo || ''} • ${data.cliente?.documento || ''} • Tel: ${data.cliente?.telefono || ''}`;
+        }
+
+        bodyEl.innerHTML = '';
+
+        const buildSection = (heading, items, emptyText, renderRow) => {
+            const box = document.createElement('div');
+            box.className = 'p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-2';
+            const h = document.createElement('h4');
+            h.className = 'font-bold text-sm text-ub-navy';
+            h.textContent = heading;
+            box.appendChild(h);
+
+            if (!Array.isArray(items) || items.length === 0) {
+                const p = document.createElement('p');
+                p.className = 'text-ub-navy-light';
+                p.textContent = emptyText;
+                box.appendChild(p);
+            } else {
+                items.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-2.5 rounded-xl bg-white border border-ub-sky-border text-ub-navy';
+                    row.textContent = renderRow(item);
+                    box.appendChild(row);
+                });
+            }
+            bodyEl.appendChild(box);
+        };
+
+        buildSection(
+            'Procesos / Negociaciones',
+            data.expedientes,
+            'Sin procesos iniciados.',
+            (e) => `#${e.id_proceso} • ${e.inmueble} (${e.tipo_proceso}) — ${e.estado}${e.observacion_admin ? ' | Nota: ' + e.observacion_admin : ''}`
+        );
+
+        buildSection(
+            'Visitas Agendadas',
+            data.visitas,
+            'Sin visitas registradas.',
+            (v) => `${v.inmueble} • ${v.fecha || ''} — ${v.estado}`
+        );
+
+        buildSection(
+            'Solicitudes de Contacto',
+            data.solicitudes,
+            'Sin solicitudes registradas.',
+            (s) => `${s.tipo} (${s.estado}): ${s.mensaje}`
+        );
+
+        buildSection(
+            'Interacciones y Preferencias Recientes',
+            data.preferencias,
+            'Sin interacciones registradas.',
+            (p) => `${p.evento}: ${p.inmueble || p.tipo_inmueble || 'Búsqueda'} (${p.ciudad || 'Todas'})`
+        );
+    } catch {
+        bodyEl.innerHTML = '';
+        const err = document.createElement('p');
+        err.className = 'text-red-600';
+        err.textContent = 'No se pudo cargar el historial del cliente.';
+        bodyEl.appendChild(err);
+    }
+}
 
 function renderChatMessagesList(container, messages, viewerRole) {
     if (!container) {

@@ -198,6 +198,8 @@ class UrbixSeeder extends Seeder
                 'banos' => 5,
                 'garajes' => 3,
                 'estado' => 'Disponible',
+                'destacado' => true,
+                'vistas_count' => 8,
                 'fotos' => [
                     'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
                     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
@@ -215,6 +217,8 @@ class UrbixSeeder extends Seeder
                 'banos' => 4,
                 'garajes' => 2,
                 'estado' => 'Disponible',
+                'destacado' => true,
+                'vistas_count' => 5,
                 'fotos' => [
                     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
                     'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80',
@@ -249,6 +253,8 @@ class UrbixSeeder extends Seeder
                 'banos' => 3,
                 'garajes' => 2,
                 'estado' => 'Disponible',
+                'destacado' => true,
+                'vistas_count' => 5,
                 'fotos' => [
                     'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80',
                     'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80',
@@ -298,6 +304,8 @@ class UrbixSeeder extends Seeder
                 'banos' => 4,
                 'garajes' => 2,
                 'estado' => 'Disponible',
+                'destacado' => true,
+                'vistas_count' => 5,
                 'fotos' => [
                     'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80',
                     'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
@@ -402,6 +410,8 @@ class UrbixSeeder extends Seeder
                     'banos' => $item['banos'],
                     'garajes' => $item['garajes'],
                     'estado' => $item['estado'],
+                    'destacado' => $item['destacado'] ?? false,
+                    'vistas_count' => $item['vistas_count'] ?? 0,
                 ]
             );
 

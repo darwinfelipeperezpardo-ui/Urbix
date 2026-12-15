@@ -1,15 +1,20 @@
 <?php
 
+use App\Mail\RecomendacionesInmueblesMail;
+use App\Models\AuditoriaActividad;
 use App\Models\Documento;
 use App\Models\Inmueble;
 use App\Models\MensajeChat;
+use App\Models\Notificacion;
 use App\Models\Plantilla;
+use App\Models\PreferenciaUsuario;
 use App\Models\Rol;
 use App\Models\Solicitud;
 use App\Models\Usuario;
 use App\Models\Visita;
 use Database\Seeders\UrbixSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -25,6 +30,7 @@ it('renders the urbix home page with unified login and client-only registration'
         ->assertSee('Residencia Altos del Chicó')
         ->assertSee('Ingresar')
         ->assertSee('Crear Cuenta')
+        ->assertSee('Inmuebles Destacados')
         ->assertDontSee('Acceso Administrador')
         ->assertDontSee('Crear Cuenta Administrador')
         ->assertDontSee('Portal Empresas')
@@ -252,6 +258,13 @@ it('supports admin panel operations: properties CRUD, chat with clients, legal d
 
     $this->actingAs($admin)
         ->patch(route('admin.inmuebles.toggle-status', $prop), [
+            'nuevo_estado' => 'Arrendado',
+        ])
+        ->assertSessionHas('success');
+    expect($prop->fresh()->estado)->toBe('Arrendado');
+
+    $this->actingAs($admin)
+        ->patch(route('admin.inmuebles.toggle-status', $prop), [
             'nuevo_estado' => 'Disponible',
         ])
         ->assertSessionHas('success');
@@ -342,12 +355,27 @@ it('supports admin panel operations: properties CRUD, chat with clients, legal d
     $this->actingAs($admin)
         ->patch(route('admin.expedientes.update-status', $expediente), [
             'estado' => 'Aprobado',
+            'observacion_admin' => 'Documentos revisados, pasando a etapa de aprobación.',
         ])
         ->assertSessionHas('success');
 
     expect($expediente->fresh()->estado)->toBe('Aprobado');
+    expect($expediente->fresh()->observacion_admin)->toBe('Documentos revisados, pasando a etapa de aprobación.');
 
-    // Admin creates legal document directly for client + property
+    // Client sees process progress & admin observation and receives notification
+    $this->actingAs($cliente)
+        ->get(route('cliente.dashboard'))
+        ->assertOk()
+        ->assertSee('Seguimiento de mis Procesos con el Administrador')
+        ->assertSee('Documentos revisados, pasando a etapa de aprobación.');
+
+    expect(
+        Notificacion::where('id_usuario', $cliente->id_usuario)
+            ->where('tipo', 'proceso')
+            ->exists()
+    )->toBeTrue();
+
+    // Admin creates legal document directly for client + property and downloads direct PDF
     $plantilla = Plantilla::firstOrFail();
     $this->actingAs($admin)
         ->post(route('admin.documentos.store-direct'), [
@@ -365,6 +393,37 @@ it('supports admin panel operations: properties CRUD, chat with clients, legal d
     $this->actingAs($admin)->get(route('documentos.show', $documento))->assertOk()->assertSee('Promesa Directa Admin');
     $this->actingAs($cliente)->get(route('documentos.show', $documento))->assertOk()->assertSee('Cláusula especial de entrega inmediata.');
     $this->actingAs($otroCliente)->get(route('documentos.show', $documento))->assertForbidden();
+
+    $pdfResponse = $this->actingAs($admin)->get(route('documentos.pdf', $documento));
+    $pdfResponse->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($pdfResponse->getContent())->toStartWith('%PDF-1.4');
+
+    // Tracking views & searches + opportunity alert + analytics + reports + recommendations email + audit log
+    $this->actingAs($cliente)->postJson(route('api.inmuebles.track-view', $firstProp))->assertOk();
+    $this->actingAs($cliente)->postJson(route('api.inmuebles.track-view', $firstProp))->assertOk();
+    $this->actingAs($cliente)->postJson(route('api.inmuebles.track-view', $firstProp))->assertOk();
+    $this->actingAs($cliente)->postJson(route('api.preferencias.search'), [
+        'ciudad' => 'Bogotá',
+        'tipo_inmueble' => 'Casa',
+        'presupuesto_max' => 1500000000,
+    ])->assertOk();
+
+    expect(PreferenciaUsuario::where('id_usuario', $cliente->id_usuario)->count())->toBeGreaterThanOrEqual(4);
+    expect(Notificacion::where('id_usuario', $admin->id_usuario)->where('tipo', 'oportunidad')->exists())->toBeTrue();
+
+    $this->actingAs($admin)->getJson(route('admin.clientes.historial', $cliente))->assertOk()->assertJsonPath('cliente.id_usuario', $cliente->id_usuario);
+
+    $this->actingAs($admin)->get(route('admin.reportes.csv'))->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    $reportPdf = $this->actingAs($admin)->get(route('admin.reportes.pdf'));
+    $reportPdf->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($reportPdf->getContent())->toStartWith('%PDF-1.4');
+    $this->actingAs($admin)->get(route('admin.respaldos.export'))->assertOk();
+
+    Mail::fake();
+    $this->actingAs($admin)->post(route('admin.clientes.recomendar', $cliente))->assertRedirect(route('admin.dashboard', ['tab' => 'analitica']));
+    Mail::assertSent(RecomendacionesInmueblesMail::class);
+
+    expect(AuditoriaActividad::count())->toBeGreaterThan(0);
 
     // Strictly 2 roles: Cliente and Administrador
     expect(Rol::count())->toBe(2);

@@ -45,8 +45,8 @@
                     <p id="admin-chat-kpi" class="font-serif text-3xl text-amber-600 mt-1">{{ $totalUnreadChat }}</p>
                 </div>
                 <div class="bg-ub-white p-4 rounded-2xl border border-ub-sky-border">
-                    <p class="text-[11px] uppercase text-ub-navy-light font-semibold">Usuarios</p>
-                    <p class="font-serif text-3xl text-ub-navy mt-1">{{ $users->count() }}</p>
+                    <p class="text-[11px] uppercase text-ub-navy-light font-semibold">Alertas</p>
+                    <p class="font-serif text-3xl text-ub-navy mt-1">{{ $unreadAlertsCount }}</p>
                 </div>
             </div>
 
@@ -62,7 +62,13 @@
                 <button type="button" data-panel-tab="expedientes">Expedientes</button>
                 <button type="button" data-panel-tab="visitas">Visitas</button>
                 <button type="button" data-panel-tab="solicitudes">Solicitudes</button>
-                <button type="button" data-panel-tab="usuarios">Usuarios</button>
+                <button type="button" data-panel-tab="usuarios">Usuarios y Clientes</button>
+                <button type="button" data-panel-tab="analitica">
+                    Reportes y Analítica
+                    @if ($unreadAlertsCount > 0)
+                        <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-ub-turquoise text-ub-navy font-bold">{{ $unreadAlertsCount }}</span>
+                    @endif
+                </button>
                 <button type="button" data-panel-tab="perfil">Mi Perfil</button>
             </div>
 
@@ -90,6 +96,7 @@
                             <option value="Borrador">Borrador (Oculto)</option>
                             <option value="Reservado">Reservado</option>
                             <option value="Vendido">Vendido</option>
+                            <option value="Arrendado">Arrendado</option>
                         </select>
                         <div class="sm:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <input type="number" name="area_m2" min="10" placeholder="Área m²" class="px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
@@ -97,6 +104,11 @@
                             <input type="number" name="banos" min="0" placeholder="Baños" class="px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
                             <input type="number" name="garajes" min="0" placeholder="Garajes" class="px-3 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border">
                         </div>
+
+                        <label class="sm:col-span-3 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-ub-surface border border-ub-sky-border cursor-pointer">
+                            <input type="checkbox" name="destacado" value="1" class="rounded border-ub-sky-border text-ub-primary">
+                            <span class="font-semibold text-ub-navy">Marcar como inmueble destacado en el portal público</span>
+                        </label>
 
                         <label for="create-foto-archivo" class="sm:col-span-3 cursor-pointer rounded-2xl border-2 border-dashed border-ub-sky-border hover:border-ub-primary bg-ub-surface p-4 flex flex-wrap items-center justify-between gap-4 transition-colors">
                             <div class="flex items-center gap-3">
@@ -144,6 +156,7 @@
                             data-direccion="{{ $prop->direccion }}"
                             data-price="{{ (int) $prop->precio }}"
                             data-estado="{{ $prop->estado }}"
+                            data-destacado="{{ $prop->destacado ? '1' : '0' }}"
                             data-foto="{{ $prop->coverPhotoUrl() }}"
                             data-galeria="{{ $extraGallery }}"
                             data-area="{{ $prop->area_m2 }}"
@@ -153,20 +166,26 @@
                             data-desc="{{ $prop->descripcion }}"
                         >
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ub-sky-soft text-ub-primary">{{ $prop->estado }}</span>
+                                    @if ($prop->destacado)
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ub-turquoise text-ub-navy">Destacado</span>
+                                    @endif
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-ub-sky-border text-ub-navy-light">{{ $prop->vistas_count }} vistas</span>
                                 </div>
                                 <p class="font-semibold text-sm text-ub-navy mt-1">{{ $prop->titulo }}</p>
                                 <p class="text-xs text-ub-navy-light">{{ $prop->tipo_inmueble }} &bull; {{ $prop->ciudad }} &bull; {{ $prop->formattedPrice() }}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <form action="{{ route('admin.inmuebles.toggle-status', $prop) }}" method="POST">
+                                <form action="{{ route('admin.inmuebles.toggle-status', $prop) }}" method="POST" class="flex items-center gap-1">
                                     @csrf
                                     @method('PATCH')
-                                    <input type="hidden" name="nuevo_estado" value="{{ $prop->estado === 'Borrador' ? 'Disponible' : 'Borrador' }}">
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-ub-sky-soft text-ub-navy text-xs font-semibold">
-                                        {{ $prop->estado === 'Borrador' ? 'Publicar' : 'Pasar a Borrador' }}
-                                    </button>
+                                    <select name="nuevo_estado" class="px-2 py-1.5 rounded-xl bg-white border border-ub-sky-border text-xs font-semibold">
+                                        @foreach (['Disponible', 'Borrador', 'Reservado', 'Vendido', 'Arrendado'] as $estOpt)
+                                            <option value="{{ $estOpt }}" @selected($prop->estado === $estOpt)>{{ $estOpt }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-ub-sky-soft text-ub-navy text-xs font-semibold">Estado</button>
                                 </form>
                                 <button type="button" onclick="openEditFromRow(this)" class="px-3 py-1.5 rounded-xl bg-ub-primary text-white text-xs font-semibold">Editar</button>
                                 <form action="{{ route('admin.inmuebles.destroy', $prop) }}" method="POST" onsubmit="return confirm('¿Eliminar este inmueble?');">
@@ -185,7 +204,6 @@
             @php($activeThread = $chatClients->first(fn ($t) => $t['client']->id_usuario === $requestedClientId) ?? $chatClients->first())
             <div data-panel-section="chat" class="hidden bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    <!-- Lista de clientes -->
                     <div class="lg:col-span-4 flex flex-col gap-3 border-r-0 lg:border-r lg:border-ub-sky-border lg:pr-4">
                         <h2 class="font-serif text-xl text-ub-navy">Conversaciones</h2>
                         <input type="text" id="admin-chat-search" placeholder="Buscar cliente por nombre o correo..." class="w-full px-3 py-2 rounded-xl bg-ub-surface border border-ub-sky-border text-xs">
@@ -220,7 +238,6 @@
                         </div>
                     </div>
 
-                    <!-- Ventana de chat -->
                     <div class="lg:col-span-8 flex flex-col gap-3">
                         @if ($activeThread)
                             @php($activeClient = $activeThread['client'])
@@ -317,18 +334,23 @@
                 </div>
 
                 <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3">
-                    <h2 class="font-serif text-xl text-ub-navy">Documentos Legales Emitidos ({{ $documents->count() }})</h2>
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <h2 class="font-serif text-xl text-ub-navy">Documentos Legales Emitidos ({{ $documents->count() }})</h2>
+                        <input type="text" id="admin-docs-search" data-filter-target=".admin-doc-row" placeholder="Buscar contrato por título, cliente o inmueble..." class="px-3 py-2 rounded-xl bg-ub-surface border border-ub-sky-border text-xs w-full sm:w-72">
+                    </div>
                     @forelse ($documents as $doc)
-                        <div class="p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-wrap justify-between items-center gap-3 text-xs">
+                        @php($docClients = $doc->expediente?->usuarios->map(fn ($u) => $u->nombreCompleto())->implode(', ') ?: 'N/A')
+                        <div class="admin-doc-row p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-wrap justify-between items-center gap-3 text-xs" data-search="{{ mb_strtolower($doc->titulo.' '.$doc->tipo_documento.' '.$docClients.' '.$doc->expediente?->inmueble?->titulo) }}">
                             <div>
                                 <p class="font-bold text-sm text-ub-navy">{{ $doc->titulo }}</p>
                                 <p class="text-ub-navy-light">
                                     {{ $doc->tipo_documento }} &bull; Expediente #{{ $doc->id_proceso }} ({{ $doc->expediente?->inmueble?->titulo }}) &bull;
-                                    Cliente: {{ $doc->expediente?->usuarios->map(fn ($u) => $u->nombreCompleto())->implode(', ') ?: 'N/A' }}
+                                    Cliente: {{ $docClients }}
                                 </p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <a href="{{ route('documentos.show', $doc) }}" class="px-3 py-1.5 rounded-xl bg-ub-primary text-white font-semibold">Ver / Imprimir PDF</a>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a href="{{ route('documentos.show', $doc) }}" class="px-3 py-1.5 rounded-xl bg-ub-primary text-white font-semibold">Ver</a>
+                                <a href="{{ route('documentos.pdf', $doc) }}" class="px-3 py-1.5 rounded-xl bg-ub-navy text-white font-semibold">Descargar PDF</a>
                                 <form action="{{ route('admin.documentos.destroy', $doc) }}" method="POST" onsubmit="return confirm('¿Eliminar este documento legal?');">
                                     @csrf
                                     @method('DELETE')
@@ -369,17 +391,19 @@
             <!-- EXPEDIENTES -->
             <div data-panel-section="expedientes" class="hidden flex flex-col gap-6">
                 <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-4">
-                    <h2 class="font-serif text-xl text-ub-navy">Expedientes y Generación Documental</h2>
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <h2 class="font-serif text-xl text-ub-navy">Expedientes y Seguimiento con el Cliente</h2>
+                        <input type="text" id="admin-processes-search" data-filter-target=".admin-process-row" placeholder="Buscar expediente por cliente, inmueble o estado..." class="px-3 py-2 rounded-xl bg-ub-surface border border-ub-sky-border text-xs w-full sm:w-72">
+                    </div>
                     @forelse ($processes as $process)
-                        <div class="p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-3 text-xs">
-                            <div class="flex flex-wrap justify-between items-center gap-3">
+                        @php($procParticipants = $process->usuarios->map(fn ($u) => $u->nombreCompleto().' ('.$u->correo.')')->implode(', ') ?: 'Sin asignar')
+                        <div class="admin-process-row p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-3 text-xs" data-search="{{ mb_strtolower('#'.$process->id_proceso.' '.$process->inmueble?->titulo.' '.$process->tipo_proceso.' '.$process->estado.' '.$procParticipants) }}">
+                            <div class="flex flex-wrap justify-between items-start gap-3">
                                 <div>
                                     <p class="font-bold text-sm text-ub-navy">#{{ $process->id_proceso }} &bull; {{ $process->inmueble?->titulo }} ({{ $process->tipo_proceso }})</p>
-                                    <p class="text-ub-navy-light">
-                                        Participantes: {{ $process->usuarios->map(fn ($u) => $u->nombreCompleto().' ('.$u->correo.')')->implode(', ') ?: 'Sin asignar' }}
-                                    </p>
+                                    <p class="text-ub-navy-light">Participantes: {{ $procParticipants }}</p>
                                 </div>
-                                <form action="{{ route('admin.expedientes.update-status', $process) }}" method="POST" class="flex items-center gap-2">
+                                <form action="{{ route('admin.expedientes.update-status', $process) }}" method="POST" class="flex flex-wrap items-center gap-2">
                                     @csrf
                                     @method('PATCH')
                                     <select name="estado" class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border font-semibold">
@@ -387,6 +411,7 @@
                                             <option value="{{ $st }}" @selected($process->estado === $st)>{{ $st }}</option>
                                         @endforeach
                                     </select>
+                                    <input type="text" name="observacion_admin" value="{{ $process->observacion_admin }}" placeholder="Nota de avance visible al cliente..." class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border w-56">
                                     <button type="submit" class="px-3 py-1.5 rounded-lg bg-ub-primary text-white font-semibold">Actualizar</button>
                                 </form>
                             </div>
@@ -410,6 +435,7 @@
                                     @foreach ($process->documentos as $doc)
                                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-ub-sky-border">
                                             <a href="{{ route('documentos.show', $doc) }}" class="font-semibold text-ub-primary hover:underline">{{ $doc->titulo }}</a>
+                                            <a href="{{ route('documentos.pdf', $doc) }}" class="text-[10px] font-bold text-ub-navy underline ml-1">PDF</a>
                                             <form action="{{ route('admin.documentos.destroy', $doc) }}" method="POST" class="inline">
                                                 @csrf
                                                 @method('DELETE')
@@ -453,7 +479,7 @@
 
             <!-- SOLICITUDES -->
             <div data-panel-section="solicitudes" class="hidden bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3">
-                <h2 class="font-serif text-xl text-ub-navy">Solicitudes Recibidas ({{ $inquiries->count() }})</h2>
+                <h2 class="font-serif text-xl text-ub-navy">Solicitudes y Clientes Potenciales ({{ $inquiries->count() }})</h2>
                 @forelse ($inquiries as $inq)
                     <div class="p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-col gap-3 text-xs">
                         <div class="flex flex-wrap justify-between items-center gap-2">
@@ -484,7 +510,7 @@
                 @endforelse
             </div>
 
-            <!-- USUARIOS -->
+            <!-- USUARIOS Y CLIENTES -->
             <div data-panel-section="usuarios" class="hidden flex flex-col gap-6">
                 <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm">
                     <h2 class="font-serif text-xl text-ub-navy mb-4">+ Crear Cuenta (Cliente / Administrador)</h2>
@@ -511,29 +537,164 @@
                 </div>
 
                 <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3">
-                    <h2 class="font-serif text-xl text-ub-navy">Cuentas Registradas ({{ $users->count() }})</h2>
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <h2 class="font-serif text-xl text-ub-navy">Cuentas Registradas e Historial Comercial ({{ $users->count() }})</h2>
+                        <input type="text" id="admin-users-search" data-filter-target=".admin-user-row" placeholder="Buscar usuario por nombre, documento o correo..." class="px-3 py-2 rounded-xl bg-ub-surface border border-ub-sky-border text-xs w-full sm:w-72">
+                    </div>
                     @foreach ($users as $u)
-                        <div class="p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-wrap justify-between items-center gap-3 text-xs">
+                        <div class="admin-user-row p-4 rounded-2xl bg-ub-surface border border-ub-sky-border flex flex-wrap justify-between items-center gap-3 text-xs" data-search="{{ mb_strtolower($u->nombreCompleto().' '.$u->correo.' '.$u->n_documento) }}">
                             <div>
                                 <p class="font-bold text-sm text-ub-navy">{{ $u->nombreCompleto() }}</p>
                                 <p class="text-ub-navy-light">{{ $u->correo }} &bull; {{ $u->tipo_documento }} {{ $u->n_documento }} &bull; Tel: {{ $u->telefono }}</p>
                             </div>
-                            <form action="{{ route('admin.usuarios.update', $u) }}" method="POST" class="flex flex-wrap items-center gap-2">
-                                @csrf
-                                @method('PATCH')
-                                <select name="rol" class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border font-semibold">
-                                    @foreach ($roles as $r)
-                                        <option value="{{ $r->nombre }}" @selected($u->primaryRoleName() === $r->nombre)>{{ $r->nombre }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="estado" class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border font-semibold">
-                                    <option value="1" @selected($u->estado)>Activo</option>
-                                    <option value="0" @selected(! $u->estado)>Inactivo</option>
-                                </select>
-                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-ub-navy text-white font-semibold">Guardar</button>
-                            </form>
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if ($u->isClient())
+                                    <button type="button" onclick="openClientHistoryModal('{{ route('admin.clientes.historial', $u) }}')" class="px-3 py-1.5 rounded-lg bg-ub-sky-soft text-ub-navy font-semibold">
+                                        Historial Comercial
+                                    </button>
+                                    <form action="{{ route('admin.clientes.recomendar', $u) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">
+                                            Recomendar por Correo
+                                        </button>
+                                    </form>
+                                @endif
+                                <form action="{{ route('admin.usuarios.update', $u) }}" method="POST" class="flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    @method('PATCH')
+                                    <select name="rol" class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border font-semibold">
+                                        @foreach ($roles as $r)
+                                            <option value="{{ $r->nombre }}" @selected($u->primaryRoleName() === $r->nombre)>{{ $r->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                    <select name="estado" class="px-2.5 py-1.5 rounded-lg bg-white border border-ub-sky-border font-semibold">
+                                        <option value="1" @selected($u->estado)>Activo</option>
+                                        <option value="0" @selected(! $u->estado)>Inactivo</option>
+                                    </select>
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-ub-navy text-white font-semibold">Guardar</button>
+                                </form>
+                            </div>
                         </div>
                     @endforeach
+                </div>
+            </div>
+
+            <!-- REPORTES, ANALÍTICA Y TRAZABILIDAD -->
+            <div data-panel-section="analitica" class="hidden flex flex-col gap-6">
+                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl text-ub-navy">Reportes Comerciales y Respaldos</h2>
+                            <p class="text-xs text-ub-navy-light">Ventas, arrendamientos, inventario y copia de seguridad de la base de datos.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                            <a href="{{ route('admin.reportes.csv') }}" class="px-4 py-2 rounded-xl bg-emerald-600 text-white">Descargar Excel (.csv)</a>
+                            <a href="{{ route('admin.reportes.pdf') }}" class="px-4 py-2 rounded-xl bg-ub-primary text-white">Descargar Reporte (.pdf)</a>
+                            <a href="{{ route('admin.respaldos.export') }}" class="px-4 py-2 rounded-xl bg-ub-navy text-white">Respaldo BD (.json)</a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs">
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Disponibles</p><p class="font-serif text-2xl text-ub-primary">{{ $commercialStats['disponibles'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Vendidos</p><p class="font-serif text-2xl text-emerald-700">{{ $commercialStats['vendidos'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Arrendados</p><p class="font-serif text-2xl text-ub-navy">{{ $commercialStats['arrendados'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Reservados</p><p class="font-serif text-2xl text-amber-600">{{ $commercialStats['reservados'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Proc. Compra</p><p class="font-serif text-2xl text-ub-navy">{{ $commercialStats['compras'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Proc. Arriendo</p><p class="font-serif text-2xl text-ub-navy">{{ $commercialStats['arriendos'] }}</p></div>
+                        <div class="p-3 rounded-2xl bg-ub-surface border border-ub-sky-border"><p class="text-ub-navy-light">Portafolio</p><p class="font-serif text-sm font-bold text-ub-primary mt-1">${{ number_format($commercialStats['valor_portafolio'], 0, ',', '.') }}</p></div>
+                    </div>
+                </div>
+
+                <!-- Alertas de Oportunidades Comerciales -->
+                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h2 class="font-serif text-xl text-ub-navy">Alertas de Oportunidades Comerciales</h2>
+                        @if ($unreadAlertsCount > 0)
+                            <form action="{{ route('admin.notificaciones.leer') }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-ub-sky-soft text-ub-navy text-xs font-semibold">Marcar alertas como leídas</button>
+                            </form>
+                        @endif
+                    </div>
+                    @forelse ($adminAlerts as $alert)
+                        <div class="p-3.5 rounded-2xl border text-xs flex justify-between items-start gap-2 {{ $alert->leida ? 'bg-ub-surface border-ub-sky-border' : 'bg-amber-50 border-amber-300' }}">
+                            <div>
+                                <p class="font-bold text-ub-navy">{{ $alert->titulo }}</p>
+                                <p class="text-ub-navy-light mt-0.5">{{ $alert->mensaje }}</p>
+                            </div>
+                            <span class="text-[11px] text-ub-navy-light">{{ $alert->created_at?->format('Y-m-d H:i') }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-ub-navy-light">Aún no se han generado alertas automáticas de oportunidades.</p>
+                    @endforelse
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Análisis de Preferencias -->
+                    <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3 text-xs">
+                        <h2 class="font-serif text-xl text-ub-navy">Análisis de Preferencias de Clientes</h2>
+                        <div>
+                            <p class="font-bold text-ub-navy mb-1">Ciudades más buscadas / vistas:</p>
+                            <div class="flex flex-wrap gap-2">
+                                @forelse ($topCities as $city => $qty)
+                                    <span class="px-3 py-1 rounded-full bg-ub-sky-soft text-ub-primary font-semibold">{{ $city }} ({{ $qty }})</span>
+                                @empty
+                                    <span class="text-ub-navy-light">Sin búsquedas registradas todavía.</span>
+                                @endforelse
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-ub-navy mb-1">Tipologías preferidas:</p>
+                            <div class="flex flex-wrap gap-2">
+                                @forelse ($topTypes as $type => $qty)
+                                    <span class="px-3 py-1 rounded-full bg-ub-navy text-white font-semibold">{{ $type }} ({{ $qty }})</span>
+                                @empty
+                                    <span class="text-ub-navy-light">Sin interacciones registradas todavía.</span>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detección de Baja Interacción -->
+                    <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3 text-xs">
+                        <h2 class="font-serif text-xl text-ub-navy">Inmuebles con Baja Interacción</h2>
+                        @forelse ($lowInteractionProperties as $low)
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-ub-navy">{{ $low->titulo }}</p>
+                                    <p class="text-ub-navy-light">{{ $low->ciudad }} &bull; {{ $low->formattedPrice() }}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold">{{ $low->vistas_count }} vistas</span>
+                            </div>
+                        @empty
+                            <p class="text-ub-navy-light">Todos los inmuebles publicados tienen buena interacción.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <!-- Estadísticas de Visualización -->
+                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-3 text-xs">
+                    <h2 class="font-serif text-xl text-ub-navy">Estadísticas de Visualización por Inmueble</h2>
+                    @foreach ($viewStats as $statProp)
+                        <div class="p-3 rounded-xl bg-ub-surface border border-ub-sky-border flex justify-between items-center">
+                            <span class="font-semibold text-ub-navy">{{ $statProp->titulo }} ({{ $statProp->ciudad }} &bull; {{ $statProp->estado }})</span>
+                            <span class="font-bold text-ub-primary">{{ $statProp->vistas_count }} visualizaciones</span>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Trazabilidad / Auditoría -->
+                <div class="bg-ub-white p-6 rounded-3xl border border-ub-sky-border shadow-sm flex flex-col gap-2 text-xs">
+                    <h2 class="font-serif text-xl text-ub-navy mb-2">Bitácora de Trazabilidad del Sistema</h2>
+                    @forelse ($auditLogs as $log)
+                        <div class="p-3 rounded-xl bg-ub-surface border border-ub-sky-border flex flex-wrap justify-between gap-2">
+                            <span><strong>{{ $log->accion }}</strong> ({{ $log->entidad }}) — {{ $log->detalle ?: 'Sin detalle' }}</span>
+                            <span class="text-ub-navy-light">{{ $log->usuario?->nombreCompleto() ?? 'Sistema' }} &bull; {{ $log->created_at?->format('Y-m-d H:i') }}</span>
+                        </div>
+                    @empty
+                        <p class="text-ub-navy-light">No hay eventos de auditoría registrados todavía.</p>
+                    @endforelse
                 </div>
             </div>
 
@@ -547,4 +708,14 @@
 
 @section('modals')
     @include('urbix.partials.property-edit-modal', ['ciudadesCatalogo' => $ciudadesCatalogo])
+
+    <!-- MODAL HISTORIAL COMERCIAL DE CLIENTE -->
+    <div id="client-history-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-ub-navy/85 backdrop-blur-sm">
+        <div class="bg-ub-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-ub-sky-border relative">
+            <button type="button" onclick="closeModalById('client-history-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-ub-sky-soft text-ub-navy">✕</button>
+            <h3 id="client-history-title" class="font-serif text-2xl text-ub-navy">Historial Comercial del Cliente</h3>
+            <p id="client-history-subtitle" class="text-xs text-ub-navy-light mt-1 mb-4"></p>
+            <div id="client-history-body" class="flex flex-col gap-4 text-xs"></div>
+        </div>
+    </div>
 @endsection

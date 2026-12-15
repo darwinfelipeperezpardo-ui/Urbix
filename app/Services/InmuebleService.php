@@ -90,6 +90,7 @@ class InmuebleService
             'banos' => $data['banos'] ?? null,
             'garajes' => $data['garajes'] ?? null,
             'estado' => (string) $data['estado'],
+            'destacado' => (bool) ($data['destacado'] ?? false),
         ];
     }
 

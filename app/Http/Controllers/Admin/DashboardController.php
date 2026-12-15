@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditoriaActividad;
 use App\Models\Documento;
 use App\Models\Expediente;
 use App\Models\Inmueble;
 use App\Models\MensajeChat;
+use App\Models\Notificacion;
 use App\Models\Plantilla;
+use App\Models\PreferenciaUsuario;
 use App\Models\Rol;
 use App\Models\Solicitud;
 use App\Models\Usuario;
@@ -23,6 +26,7 @@ class DashboardController extends Controller
         $user->loadMissing('roles');
 
         $properties = Inmueble::with('fotografias')
+            ->withCount(['expedientes', 'visitas'])
             ->orderByDesc('id_inmueble')
             ->get();
 
@@ -84,6 +88,38 @@ class DashboardController extends Controller
 
         $totalUnreadChat = (int) $chatClients->sum('unread_count');
 
+        // Analítica y preferencias (RF-25, RF-31, RF-33, RF-35, RF-39, RNF-15)
+        $preferences = PreferenciaUsuario::with(['usuario', 'inmueble'])->latest('id_preferencia')->take(100)->get();
+        $topCities = $preferences->pluck('ciudad')->filter()->countBy()->sortDesc()->take(5);
+        $topTypes = $preferences->pluck('tipo_inmueble')->filter()->countBy()->sortDesc();
+        $viewStats = $properties->sortByDesc('vistas_count')->values();
+        $lowInteractionProperties = $properties
+            ->filter(fn (Inmueble $p): bool => $p->estado !== 'Borrador' && $p->vistas_count < 3 && $p->expedientes_count === 0 && $p->visitas_count === 0)
+            ->values();
+
+        $commercialStats = [
+            'disponibles' => $properties->where('estado', 'Disponible')->count(),
+            'vendidos' => $properties->where('estado', 'Vendido')->count(),
+            'arrendados' => $properties->where('estado', 'Arrendado')->count(),
+            'reservados' => $properties->where('estado', 'Reservado')->count(),
+            'compras' => $processes->where('tipo_proceso', 'Compra')->count(),
+            'arriendos' => $processes->where('tipo_proceso', 'Arriendo')->count(),
+            'valor_portafolio' => (float) $properties->sum('precio'),
+        ];
+
+        $adminAlerts = Notificacion::query()
+            ->where('id_usuario', $user->id_usuario)
+            ->orderByDesc('id_notificacion')
+            ->take(20)
+            ->get();
+
+        $unreadAlertsCount = $adminAlerts->where('leida', false)->count();
+
+        $auditLogs = AuditoriaActividad::with('usuario')
+            ->orderByDesc('id_auditoria')
+            ->take(30)
+            ->get();
+
         return view('urbix.panels.admin', [
             'user' => $user,
             'properties' => $properties,
@@ -99,6 +135,14 @@ class DashboardController extends Controller
             'ciudadesCatalogo' => $ciudadesCatalogo,
             'chatClients' => $chatClients,
             'totalUnreadChat' => $totalUnreadChat,
+            'topCities' => $topCities,
+            'topTypes' => $topTypes,
+            'viewStats' => $viewStats,
+            'lowInteractionProperties' => $lowInteractionProperties,
+            'commercialStats' => $commercialStats,
+            'adminAlerts' => $adminAlerts,
+            'unreadAlertsCount' => $unreadAlertsCount,
+            'auditLogs' => $auditLogs,
         ]);
     }
 }

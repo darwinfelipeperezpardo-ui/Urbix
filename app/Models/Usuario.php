@@ -100,6 +100,16 @@ class Usuario extends Authenticatable
         return $this->hasMany(MensajeChat::class, 'id_cliente', 'id_usuario');
     }
 
+    public function notificaciones(): HasMany
+    {
+        return $this->hasMany(Notificacion::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function preferencias(): HasMany
+    {
+        return $this->hasMany(PreferenciaUsuario::class, 'id_usuario', 'id_usuario');
+    }
+
     public function nombreCompleto(): string
     {
         return trim($this->nombre.' '.$this->apellido);

@@ -15,9 +15,14 @@
                 <a href="{{ route('panel') }}" class="px-4 py-2 rounded-xl bg-ub-white border border-ub-sky-border text-xs font-semibold text-ub-navy">
                     ← Volver al Panel
                 </a>
-                <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-ub-primary text-white text-xs font-semibold shadow-sm">
-                    Imprimir / Guardar PDF
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('documentos.pdf', $documento) }}" class="px-5 py-2.5 rounded-xl bg-ub-navy text-white text-xs font-semibold shadow-sm hover:bg-ub-navy-light">
+                        Descargar PDF
+                    </a>
+                    <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-ub-primary text-white text-xs font-semibold shadow-sm">
+                        Imprimir / Guardar PDF
+                    </button>
+                </div>
             </div>
 
             <article id="printable-area" class="bg-ub-white p-8 sm:p-12 rounded-3xl border border-ub-sky-border shadow-sm">

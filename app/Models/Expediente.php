@@ -23,6 +23,7 @@ class Expediente extends Model
         'fecha_inicio',
         'fecha_fin',
         'rol_expediente',
+        'observacion_admin',
     ];
 
     /**

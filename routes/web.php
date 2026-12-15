@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DocumentoController as AdminDocumentoController;
 use App\Http\Controllers\Admin\ExpedienteController as AdminExpedienteController;
 use App\Http\Controllers\Admin\InmuebleController as AdminInmuebleController;
 use App\Http\Controllers\Admin\PlantillaController as AdminPlantillaController;
+use App\Http\Controllers\Admin\ReporteController as AdminReporteController;
 use App\Http\Controllers\Admin\SolicitudController as AdminSolicitudController;
 use App\Http\Controllers\Admin\UsuarioController as AdminUsuarioController;
 use App\Http\Controllers\Admin\VisitaController as AdminVisitaController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Cliente\DashboardController as ClienteDashboardControll
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\ExpedienteController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PreferenciaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\VisitaController;
@@ -24,6 +26,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/api/ciudades', [CiudadController::class, 'index'])->name('api.ciudades');
+Route::post('/api/inmuebles/{inmueble}/vista', [PreferenciaController::class, 'trackView'])->name('api.inmuebles.track-view');
+Route::post('/api/preferencias/busqueda', [PreferenciaController::class, 'trackSearch'])->name('api.preferencias.search');
 
 Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:login')
@@ -51,12 +55,14 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/perfil/password', [ProfileController::class, 'updatePassword'])->name('perfil.password');
 
     Route::get('/documentos/{documento}', [DocumentoController::class, 'show'])->name('documentos.show');
+    Route::get('/documentos/{documento}/pdf', [DocumentoController::class, 'downloadPdf'])->name('documentos.pdf');
 });
 
 Route::prefix('panel/cliente')->name('cliente.')->middleware(['auth', 'role:Cliente'])->group(function (): void {
     Route::get('/', [ClienteDashboardController::class, 'index'])->name('dashboard');
     Route::get('/chat', [ClienteChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [ClienteChatController::class, 'store'])->name('chat.store');
+    Route::patch('/notificaciones/leer', [ClienteDashboardController::class, 'markNotificationsRead'])->name('notificaciones.leer');
 });
 
 Route::middleware(['auth', 'role:Cliente'])->group(function (): void {
@@ -85,4 +91,11 @@ Route::prefix('panel/admin')->name('admin.')->middleware(['auth', 'role:Administ
     Route::patch('/usuarios/{usuario}', [AdminUsuarioController::class, 'updateRoleAndStatus'])->name('usuarios.update');
     Route::get('/chat/{cliente}', [AdminChatController::class, 'messages'])->name('chat.messages');
     Route::post('/chat/{cliente}', [AdminChatController::class, 'store'])->name('chat.store');
+
+    Route::get('/reportes/csv', [AdminReporteController::class, 'exportCsv'])->name('reportes.csv');
+    Route::get('/reportes/pdf', [AdminReporteController::class, 'exportPdf'])->name('reportes.pdf');
+    Route::get('/respaldos/export', [AdminReporteController::class, 'exportBackup'])->name('respaldos.export');
+    Route::post('/clientes/{cliente}/recomendar', [AdminReporteController::class, 'sendRecommendations'])->name('clientes.recomendar');
+    Route::get('/clientes/{cliente}/historial', [AdminReporteController::class, 'clientHistory'])->name('clientes.historial');
+    Route::patch('/notificaciones/leer', [AdminReporteController::class, 'markAdminNotificationsRead'])->name('notificaciones.leer');
 });

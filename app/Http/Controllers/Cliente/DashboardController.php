@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Cliente;
 use App\Http\Controllers\Controller;
 use App\Models\Inmueble;
 use App\Models\MensajeChat;
+use App\Models\Notificacion;
 use App\Models\Solicitud;
 use App\Models\Visita;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -23,7 +25,7 @@ class DashboardController extends Controller
             ->get();
 
         $processes = $user->expedientes()
-            ->with(['inmueble.fotografias', 'documentos'])
+            ->with(['inmueble.fotografias', 'documentos', 'visitas'])
             ->orderByDesc('expediente.id_proceso')
             ->get();
 
@@ -53,6 +55,14 @@ class DashboardController extends Controller
             $unreadChatCount = 0;
         }
 
+        $notifications = Notificacion::query()
+            ->where('id_usuario', $user->id_usuario)
+            ->orderByDesc('id_notificacion')
+            ->take(25)
+            ->get();
+
+        $unreadNotificationsCount = $notifications->where('leida', false)->count();
+
         return view('urbix.panels.cliente', [
             'user' => $user,
             'visits' => $visits,
@@ -61,6 +71,19 @@ class DashboardController extends Controller
             'availableProperties' => $availableProperties,
             'chatMessages' => $chatMessages,
             'unreadChatCount' => $unreadChatCount,
+            'notifications' => $notifications,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
         ]);
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        Notificacion::query()
+            ->where('id_usuario', $request->user()->id_usuario)
+            ->where('leida', false)
+            ->update(['leida' => true]);
+
+        return redirect()->route('cliente.dashboard', ['tab' => 'notificaciones'])
+            ->with('success', 'Notificaciones marcadas como leídas.');
     }
 }

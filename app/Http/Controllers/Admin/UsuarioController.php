@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\AuditoriaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
+    public function __construct(public AuditoriaService $auditoriaService) {}
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -26,7 +29,7 @@ class UsuarioController extends Controller
             'password' => ['required', 'string', 'min:6', 'max:100'],
         ]);
 
-        DB::transaction(function () use ($validated): void {
+        DB::transaction(function () use ($validated, $request): void {
             $rol = Rol::where('nombre', $validated['rol'])->firstOrFail();
 
             $usuario = Usuario::create([
@@ -43,6 +46,7 @@ class UsuarioController extends Controller
             ]);
 
             $usuario->roles()->attach($rol->id_rol, ['fecha_asignacion' => now()]);
+            $this->auditoriaService->log($request->user(), 'Crear Cuenta', 'Usuario', $usuario->id_usuario, "{$usuario->correo} ({$validated['rol']})");
         });
 
         return back()->with('success', 'Usuario creado correctamente.');
@@ -61,9 +65,10 @@ class UsuarioController extends Controller
 
         $rol = Rol::where('nombre', $validated['rol'])->firstOrFail();
 
-        DB::transaction(function () use ($usuario, $rol, $validated): void {
+        DB::transaction(function () use ($usuario, $rol, $validated, $request): void {
             $usuario->update(['estado' => (bool) $validated['estado']]);
             $usuario->roles()->sync([$rol->id_rol => ['fecha_asignacion' => now()]]);
+            $this->auditoriaService->log($request->user(), 'Actualizar Usuario/Rol', 'Usuario', $usuario->id_usuario, "{$usuario->correo} -> {$validated['rol']} (".($validated['estado'] ? 'Activo' : 'Inactivo').')');
         });
 
         return back()->with('success', 'Usuario actualizado correctamente.');

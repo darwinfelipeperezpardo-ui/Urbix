@@ -15,6 +15,10 @@ class HomeController extends Controller
             ->orderByDesc('id_inmueble')
             ->get();
 
+        $featuredProperties = $publishedProperties
+            ->where('destacado', true)
+            ->values();
+
         $ciudadesCatalogo = collect(config('urbix.ciudades', []))
             ->merge($publishedProperties->pluck('ciudad'))
             ->filter()
@@ -39,6 +43,7 @@ class HomeController extends Controller
         return view('urbix.index', [
             'user' => $user,
             'publishedProperties' => $publishedProperties,
+            'featuredProperties' => $featuredProperties,
             'ciudades' => $ciudadesCatalogo,
             'clientSummary' => $clientSummary,
         ]);
